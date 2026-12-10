@@ -7,13 +7,14 @@ Locations := Map(
     "𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃", 		"H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃",
     "projects", 	"H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\BiomeOS",
     "img",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\img",
+    "docu",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Documentation",
     "bio", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator",
     "biome",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\BiomeCore",
     "chrono",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Chronolog",
     "stream",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Omnistream",
     "oll", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Ollama",
     "know",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\KnowledgeOS",
-    "cog", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Cognisphere",
+    "cogni", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Cognisphere",
     "glyph",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Glyph Engine",
     "lab", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\ThoughtLab",
     "reflect", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\ReflectionGPT",
@@ -78,6 +79,10 @@ Locations := Map(
     "iphoto", 		"C:\Users\brigi\Pictures\iCloud Photos\Photos",
     "myapps", 		"C:\Users\brigi\Documents\My Apps",
     "appdata", 		"\\ENGINIO\Users\brigi\AppData",
+    "local", 		"\\ENGINIO\Users\brigi\AppData\Local",
+    "temp", 		"\\ENGINIO\Users\brigi\AppData\Local\Temp",
+    "locallow",		"\\ENGINIO\Users\brigi\AppData\LocalLow",
+    "roaming", 		"\\ENGINIO\Users\brigi\AppData\Roaming",
     "programdata", 	"C:\ProgramData",
     "programfiles", 	"C:\Program Files",
     "programfiles86", 	"C:\Program Files (x86)",
@@ -133,8 +138,8 @@ Jump(name) {
 ; Biome Source Code
 
 ^#!1::Jump("scripts")
-^#!2::Jump("widgets")
-^#!3::Jump("projects")
+^#!2::Jump("projects")
+^#!3::Jump("widgets")
 ^#!4::Jump("bio")
 ^#!5::Jump("biome")
 ^#!6::Jump("know")
@@ -142,6 +147,13 @@ Jump(name) {
 ^#!8::Jump("hover")
 ^#!9::Jump("reflect")
 ^#!0::Jump("oll")
+^#!NumPad0::Jump("omni")
+^#!NumPad1::Jump("stream")
+^#!NumPad2::Jump("glyph")
+^#!NumPad3::Jump("cogni")
+^#!NumPad4::Jump("jig")
+^#!NumPad5::Jump("img")
+^#!NumPad6::Jump("docu")
 
 ; Workspace
 
@@ -257,6 +269,8 @@ Jump(name) {
     Jump("vital")
 }
 
+; Media
+
 :*:@screen::{
     Jump("screen")
 }
@@ -285,6 +299,23 @@ Jump(name) {
     Jump("raw")
 }
 
+; :*::*::*{8}*::*::*:
+
+:*:@temp::{
+    Jump("temp")
+}
+
+:*:@local::{
+    Jump("local")
+}
+
+:*:@locl::{
+    Jump("locallow")
+}
+
+:*:@roam::{
+    Jump("roaming")
+}
 :*:@profile::{
 Run("notepad.exe C:\Users\brigi\Documents\PowerShell\profile.ps1")
 }

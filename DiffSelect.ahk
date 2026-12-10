@@ -73,7 +73,7 @@ ShowDiffPopup(diffText) {
     CurrentDiffGui := g
 }
 
-^#d:: {
+>^>!d:: {
     text := CaptureSelection()
     if (text = "") {
         FlashTip("DiffSelect: nothing selected / copy failed")

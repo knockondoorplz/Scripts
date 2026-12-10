@@ -1,0 +1,27 @@
+{
+    "version": "0.1",
+    "ignoreWords": [
+        "apcalc",
+        "chromix",
+        "ciantic",
+        "clipboardy",
+        "detectretract",
+        "dip",
+        "gdip",
+        "gsuite",
+        "hachi",
+        "rapte",
+        "rrggbb",
+        "shrikant",
+        "suzaku",
+        "taran",
+        "tariqporter",
+        "teadrinker"
+    ],
+    "words": [
+        "clipstack",
+        "Cloaker",
+        "Unshift",
+        "USERPROFILE"
+    ]
+}

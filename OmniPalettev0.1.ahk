@@ -8,7 +8,7 @@
 ; ==========================
 
 VaultRoot   := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃"
-TargetFile  := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Some @%$! Code.md"
+SomeCode  := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Some @%$! Code.md"
 
 FavoritesFile := A_ScriptDir "\favorites.json"
 RecentFile    := A_ScriptDir "\recent.json"
@@ -23,20 +23,58 @@ global Buttons         := Map()
 global LastNotePath    := ""
 
 global SpeedDials := Map(
-    1, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\For Agents.md",
-    2, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🌤Curricula\Fixed.md",
-    3, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Hover Responses.md",
-    4, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\Prompts\Prompts.md",
-    5, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\⚜ArtifactGPT.md",
-    6, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\🔮¡¡ΣΟΦΙΑ¡📜.md",
-    7, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\💡🌀.id_ntity. 🍭✨.md",
-    8, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Languages\🔵PowerShell\Get-Help $PowerShell -Full.mdl",
-    9, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\🌛;;om3ga;;🌜.md",
-    0, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\…things to remember 💭.md",
-    11, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\BiomeOS\Jiggatron\Jiggatron.md"
+    "Agents", VaultRoot "\øмegå_🌓\Ambitia\Projects\For Agents.md",
+    "Fixed", VaultRoot "\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🌤Curricula\Fixed.md",
+    "Hover", VaultRoot "\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Hover Responses.md",
+    "Prompt", VaultRoot "\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\Prompts\Prompts.md",
+    "Artifact", VaultRoot "\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\⚜ArtifactGPT.md",
+    "Sofia", VaultRoot "\øмegå_🌓\PR!MA\d1ar!o\🔮¡¡ΣΟΦΙΑ¡📜.md",
+    "Identity", VaultRoot "\øмegå_🌓\PR!MA\d1ar!o\💡🌀.id_ntity. 🍭✨.md",
+    "PowerShell", VaultRoot "\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Languages\🔵PowerShell\Get-Help $PowerShell -Full.md",
+    "Omega", VaultRoot "\øмegå_🌓\PR!MA\d1ar!o\🌛;;om3ga;;🌜.md",
+    "Remember", VaultRoot "\øмegå_🌓\PR!MA\d1ar!o\…things to remember 💭.md",
+    "Jiggatron", VaultRoot "\øмegå_🌓\Ambitia\Projects\BiomeOS\Jiggatron\Jiggatron.md",
+    "Snippet", VaultRoot "\øмegå_🌓\Ambitia\Projects\BiomeOS\Cognisphere\Snippet Manager.md",
+    "Nuclei", VaultRoot "\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Coding Nuclei.md",
+    "Todo", VaultRoot "\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🔱👁‍🗨\🔱👁‍🗨.md"
 )
 
 OnMessage(0x24, WM_GETMINMAXINFO)
+
+; ==========================
+; SPEED DIAL
+; ==========================
+
+SpeedDial(name)
+{
+    global SpeedDials
+
+    if !SpeedDials.Has(name)
+        return MsgBox("Speed Dial '" name "' isn't assigned yet.")
+
+    path := SpeedDials[name]
+
+    if (path = "")
+        return MsgBox("Speed Dial '" name "' has an empty path.")
+
+    AppendToLastNote(path)
+}
+
+^#1::SpeedDial("Todo")
+^#2::SpeedDial("Agents")
+^#3::SpeedDial("Hover")
+^#4::SpeedDial("Fixed")
+^#5::SpeedDial("Nuclei")
+^#6::SpeedDial("Snippet")
+^#7::SpeedDial("Artifact")
+^#8::SpeedDial("Prompt")
+^#9::SpeedDial("PowerShell")
+^#0::SpeedDial("Omega")
+^#NumPad0::SpeedDial("Jiggatron")
+^#NumPad1::SpeedDial("Identity")
+^#NumPad2::SpeedDial("Sofia")
+^#NumPad3::SpeedDial("Remember")
+^#NumPad4::SpeedDial("Time")
 
 ; ==========================
 ; HOTKEYS
@@ -122,7 +160,7 @@ GetSelectedText(restoreGui := true)
 GetAppendTarget()
 {
     global LastNotePath
-    global TargetFile
+    global SomeCode
 
     sel := GetSelected()
     if (sel != "")
@@ -131,7 +169,7 @@ GetAppendTarget()
     if (LastNotePath != "")
         return LastNotePath
 
-    return TargetFile
+    return SomeCode
 }
 
 ; ==========================
@@ -150,12 +188,12 @@ WriteToNote(path, text, mode := "append", signalType := "note_append") {
     try {
         if (mode = "append") {
             f := FileOpen(path, "a", "UTF-8")
-            f.Write("`r`n" text "`r`n")
+            f.Write("`r`n`n" text "`r")
             f.Close()
         } else if (mode = "prepend") {
             oldContent := FileExist(path) ? FileRead(path, "UTF-8") : ""
             f := FileOpen(path, "w", "UTF-8")
-            f.Write(text "`r`n" oldContent)
+            f.Write(text "`r`n`n" oldContent)
             f.Close()
         }
     } catch as Err {
@@ -216,46 +254,18 @@ PrependToLastNote(targetPath := "") {
 }
 
 AppendCode() {
-    global TargetFile
+    global SomeCode
     text := GetSelectedText(false)
-    if (TargetFile != "" && text != "")
-        WriteToNote(TargetFile, text, "append", "code_append")
+    if (SomeCode != "" && text != "")
+        WriteToNote(SomeCode, text, "append", "code_append")
 }
 
 PrependCode() {
-    global TargetFile
+    global SomeCode
     text := GetSelectedText(false)
-    if (TargetFile != "" && text != "")
-        WriteToNote(TargetFile, text, "prepend", "code_prepend")
+    if (SomeCode != "" && text != "")
+        WriteToNote(SomeCode, text, "prepend", "code_prepend")
 }
-
-; ==========================
-; SPEED DIAL
-; ==========================
-
-SpeedDial(n)
-{
-    global SpeedDials
-
-    path := SpeedDials[n]
-
-    if (path = "")
-        return MsgBox("Speed Dial " n " isn't assigned yet.")
-
-    AppendToLastNote(path)
-}
-
-^#1::SpeedDial(1)
-^#2::SpeedDial(2)
-^#3::SpeedDial(3)
-^#4::SpeedDial(4)
-^#5::SpeedDial(5)
-^#6::SpeedDial(6)
-^#7::SpeedDial(7)
-^#8::SpeedDial(8)
-^#9::SpeedDial(9)
-^#0::SpeedDial(0)
-^#NumPad1::SpeedDial(11)
 
 ; ==========================
 ; SHOW GUI

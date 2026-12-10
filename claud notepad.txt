@@ -1,0 +1,41 @@
+hmm so we have a border now but we SHOULD have a darker rainbow border and a rgeular window. idk if the title bar ducking will be more trouble than it's worth it just loooks unfinished
+
+
+
+the other thing i'd love to do (tan yes you're a genius) is that effect like a sonic boom just took place or like the big bang going backwards for a second then a tremendous amount of energy forward sonic boom that's the best way to describe it. stop go, but the coolest shit i've ever seen
+
+
+
+Warning: This local variable appears to never be assigned a value.
+
+Specifically: HSVtoARGB
+
+	120: y := cy + r * Sin(a)
+
+	121: hue := Mod((a * 30) + phase, 360)
+
+▶	122: col := HSVtoARGB(hue, 1.0, 1.0, intensity)
+
+	123: pPen := Gdip_CreatePen(col, 1)
+
+	124: If (A_Index > 1)
+
+For more details, read the documentation for #Warn.
+
+Warning: This local variable appears to never be assigned a value.
+
+Specifically: WinClientGetPos
+
+	077: }
+	080: {
+▶	081: WinClientGetPos(&x, &y, &w, &h, "ahk_id " npHwnd)
+	082: If (w != ov.w || h != ov.h)
+	082: {
+
+For more details, read the documentation for #Warn.
+
+can you generate the full script again i'm sorry lmao
+
+
+
+oh i don' tmean it has to be that same quality but the math you could do with colors and idk vector something gradient something rotation magnetic something mirrors OHHHH KALEIDOSCOPE TWISTED IN HALF AND BEND INTO THIRDS you could do that

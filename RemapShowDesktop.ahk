@@ -6,7 +6,7 @@ RButton & WheelDown::
 return
 
 ; Hold Right Click and scroll Up to Restore All
-RButton & WheelUp::Send, +#mt::
+RButton & WheelUp::Send, +#m
 Send, +#m
 return
 

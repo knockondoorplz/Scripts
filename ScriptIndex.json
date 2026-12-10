@@ -4,16 +4,53 @@
         "filename":  "OllamaControl.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\GitHub\\Biome Simulator\\Widgets\\Ollama\\OllamaControl.ahk",
         "created":  "2026-01-07 12:22:13",
-        "modified":  "2026-08-13 00:25:49",
+        "modified":  "2026-10-02 17:28:58",
         "hotkeys":  [
-                        "^!s",
-                        "^!c",
-                        "^!m",
-                        "!q",
-                        "^!q",
-                        "^+q",
-                        "^+!m"
-                    ]
+                        "\u003c^\u003c!s",
+                        "\u003c^\u003c!c",
+                        "\u003c^\u003c!m",
+                        "\u003c!q",
+                        "\u003c^\u003c!q",
+                        "\u003c^\u003c+q",
+                        "\u003c^\u003c+\u003c!m"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "\u003c^\u003c!s",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c!c",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c!m",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c!q",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c!q",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c+q",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c+\u003c!m",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  2,
@@ -50,39 +87,77 @@
         "modified":  "2026-05-13 14:01:36",
         "hotkeys":  [
                         "^#!d"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#!d",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  6,
         "filename":  "AutoDiff.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\AutoDiff.ahk",
         "created":  "2026-06-15 21:31:10",
-        "modified":  "2026-08-01 09:35:53",
+        "modified":  "2026-09-25 17:08:26",
         "hotkeys":  [
                         "#!d",
                         "#!b"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!d",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "#!b",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
     },
     {
         "id":  7,
         "filename":  "DiffWatcher.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\DiffWatcher.ahk",
         "created":  "2026-06-25 23:58:59",
-        "modified":  "2026-07-01 13:02:11",
+        "modified":  "2026-08-27 12:36:20",
         "hotkeys":  [
                         "^!d",
                         "^!p"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^!d",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "^!p",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  8,
         "filename":  "RegisterScript.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RegisterScript.ahk",
         "created":  "2026-06-18 22:23:16",
-        "modified":  "2026-07-16 17:06:56",
+        "modified":  "2026-09-10 12:14:34",
         "hotkeys":  [
                         "^#!m"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#!m",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  9,
@@ -92,17 +167,31 @@
         "modified":  "2026-06-30 02:18:09",
         "hotkeys":  [
                         "#n"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#n",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  10,
         "filename":  "RunLastModified.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RunLastModified.ahk",
         "created":  "2026-06-09 15:37:31",
-        "modified":  "2026-06-15 20:45:08",
+        "modified":  "2026-09-10 20:00:03",
         "hotkeys":  [
                         "#!l"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!l",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
     },
     {
         "id":  11,
@@ -112,26 +201,10 @@
         "modified":  "2026-05-18 16:20:25",
         "hotkeys":  [
                         "#!p"
-                    ]
-    },
-    {
-        "id":  12,
-        "filename":  "MusicDownloader.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\MusicDownloader.ahk",
-        "created":  "2026-03-12 23:43:24",
-        "modified":  "2026-09-17 01:34:37",
-        "hotkeys":  [
-                        "#!y",
-                        "^!v"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "#!y",
-                             "function":  null,
-                             "type":  "inline"
-                         },
-                         {
-                             "hotkey":  "^!v",
+                             "hotkey":  "#!p",
                              "function":  null,
                              "type":  "inline"
                          }
@@ -142,22 +215,46 @@
         "filename":  "VPNManualOverride.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\VPNManualOverride.ahk",
         "created":  "2026-07-10 16:29:55",
-        "modified":  "2026-07-10 16:30:32",
+        "modified":  "2026-07-17 16:51:29",
         "hotkeys":  [
                         "^+!v",
                         "^+#v"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^+!v",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "^+#v",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  14,
         "filename":  "VPNActivate.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\VPNActivate.ahk",
         "created":  "2026-07-10 16:40:55",
-        "modified":  "2026-07-10 17:52:18",
+        "modified":  "2026-07-17 15:59:07",
         "hotkeys":  [
                         "^#!V",
                         "+#!V"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#!V",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "+#!V",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  15,
@@ -168,30 +265,59 @@
         "hotkeys":  [
                         "#!Left",
                         "#!Right"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!Left",
+                             "function":  "ToggleMonitor",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!Right",
+                             "function":  "ToggleMonitor",
+                             "type":  "function"
+                         }
+                     ]
     },
     {
         "id":  16,
         "filename":  "RemapShowDesktop.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RemapShowDesktop.ahk",
         "created":  "2026-05-29 13:24:29",
-        "modified":  "2026-09-16 10:40:38",
+        "modified":  "2026-09-30 16:18:57",
         "hotkeys":  [
-
+                        "RButton"
                     ],
         "bindings":  [
-
+                         {
+                             "hotkey":  "RButton",
+                             "function":  null,
+                             "type":  "inline"
+                         }
                      ]
     },
     {
         "id":  17,
-        "filename":  "ChatGPTWindow.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\ChatGPTWindow.ahk",
+        "filename":  "TerminalBrowser.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\TerminalBrowser.ahk",
         "created":  "2026-06-15 19:52:09",
-        "modified":  "2026-06-15 23:45:30",
+        "modified":  "2026-10-22 14:07:44",
         "hotkeys":  [
-                        "#!c"
-                    ]
+                        "#!c",
+                        "\u003e^\u003e!n"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!c",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003e^\u003e!n",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  18,
@@ -204,40 +330,29 @@
                         "+#!2",
                         "+#!3",
                         "+#!4"
-                    ]
-    },
-    {
-        "id":  19,
-        "filename":  "RunExplorer.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RunExplorer.ahk",
-        "created":  "2026-05-31 10:41:17",
-        "modified":  "2026-09-18 12:01:58",
-        "hotkeys":  [
-                        "^#!r",
-                        "#!r"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "^#!r",
+                             "hotkey":  "+#!1",
                              "function":  null,
                              "type":  "inline"
                          },
                          {
-                             "hotkey":  "#!r",
+                             "hotkey":  "+#!2",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "+#!3",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "+#!4",
                              "function":  null,
                              "type":  "inline"
                          }
                      ]
-    },
-    {
-        "id":  20,
-        "filename":  "RestartExplorer.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RestartExplorer.ahk",
-        "created":  "2026-05-31 10:26:29",
-        "modified":  "2026-05-31 10:42:29",
-        "hotkeys":  [
-                        "#!r"
-                    ]
     },
     {
         "id":  21,
@@ -247,27 +362,48 @@
         "modified":  "2026-06-07 18:37:15",
         "hotkeys":  [
                         "#!m"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!m",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  22,
         "filename":  "RunNascarahk.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RunNascarahk.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\Music\\RunNascarahk.ahk",
         "created":  "2026-05-28 13:00:52",
         "modified":  "2026-05-28 13:07:58",
         "hotkeys":  [
                         "^#!n"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#!n",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  23,
         "filename":  "RunNascarps1.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\RunNascarps1.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\Music\\RunNascarps1.ahk",
         "created":  "2026-05-28 12:51:01",
         "modified":  "2026-08-12 03:14:26",
         "hotkeys":  [
                         "+#!n"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "+#!n",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  24,
@@ -306,14 +442,21 @@
         "modified":  "2026-08-02 13:12:43",
         "hotkeys":  [
                         "+!a"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "+!a",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  26,
         "filename":  "OmniPalettev0.1.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\OmniPalettev0.1.ahk",
         "created":  "2026-07-22 16:44:38",
-        "modified":  "2026-08-18 17:09:03",
+        "modified":  "2026-09-30 12:39:04",
         "hotkeys":  [
                         "!Space",
                         "Esc",
@@ -330,35 +473,94 @@
                         "^#7",
                         "^#8",
                         "^#9",
-                        "^#0"
-                    ]
-    },
-    {
-        "id":  29,
-        "filename":  "DisplayToDo.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\DisplayToDo.ahk",
-        "created":  "2026-08-01 08:37:51",
-        "modified":  "2026-09-10 12:16:24",
-        "hotkeys":  [
-                        "\u003c#\u003c!j",
-                        "\u003c^\u003c#j",
-                        "\u003c+\u003c!j"
+                        "^#0",
+                        "^#NumPad1"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "\u003c#\u003c!j",
+                             "hotkey":  "!Space",
                              "function":  null,
                              "type":  "inline"
                          },
                          {
-                             "hotkey":  "\u003c^\u003c#j",
+                             "hotkey":  "Esc",
                              "function":  null,
                              "type":  "inline"
                          },
                          {
-                             "hotkey":  "\u003c+\u003c!j",
-                             "function":  null,
-                             "type":  "inline"
+                             "hotkey":  "^!l",
+                             "function":  "AppendToLastNote",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!l",
+                             "function":  "PrependToLastNote",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!c",
+                             "function":  "AppendCode",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#c",
+                             "function":  "PrependCode",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#1",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#2",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#3",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#4",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#5",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#6",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#7",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#8",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#9",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#0",
+                             "function":  "SpeedDial",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#NumPad1",
+                             "function":  "SpeedDial",
+                             "type":  "function"
                          }
                      ]
     },
@@ -397,7 +599,54 @@
                         "^#y",
                         "^#n",
                         "^#o"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "+#s",
+                             "function":  "SaveLayout",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#r",
+                             "function":  "NextLayout",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#+r",
+                             "function":  "RestoreLayout",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#l",
+                             "function":  "ToggleLiveReflow",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#k",
+                             "function":  "ToggleLockActiveWindow",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#q",
+                             "function":  "ExitApp",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#y",
+                             "function":  "AcceptSnapCandidate",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#n",
+                             "function":  "ToggleAutoSnap",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#o",
+                             "function":  "ToggleEnabled",
+                             "type":  "function"
+                         }
+                     ]
     },
     {
         "id":  32,
@@ -414,19 +663,36 @@
         "filename":  "ChronologBridge.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\GitHub\\Biome Simulator\\Widgets\\BiomeCore\\ChronologBridge.ahk",
         "created":  "2026-06-17 16:53:28",
-        "modified":  "2026-08-31 23:45:15",
+        "modified":  "2026-10-05 23:46:46",
         "hotkeys":  [
                         "^#b",
                         "^#q",
                         "^#s"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#b",
+                             "function":  null,
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "^#q",
+                             "function":  null,
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "^#s",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
     },
     {
         "id":  34,
         "filename":  "AnywhereCommands.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\AnywhereCommands.ahk",
         "created":  "2026-08-08 13:42:30",
-        "modified":  "2026-09-07 21:00:41",
+        "modified":  "2026-09-25 21:02:40",
         "hotkeys":  [
                         "^#!1",
                         "^#!2",
@@ -447,7 +713,7 @@
                         "^+#7",
                         "^+#8",
                         "^+#9",
-                        "^+!0",
+                        "^+#0",
                         "^+!1",
                         "^+!2",
                         "^+!3",
@@ -457,6 +723,7 @@
                         "^+!7",
                         "^+!8",
                         "^+!9",
+                        "^+!0",
                         "#!0",
                         "#!1",
                         "#!2",
@@ -476,118 +743,437 @@
                         "^!8",
                         "^!9",
                         "^!0"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#!1",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!2",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!3",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!4",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!5",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!6",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!7",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!8",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!9",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!0",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#1",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#2",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#3",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#4",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#5",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#6",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#7",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#8",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#9",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+#0",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!1",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!2",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!3",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!4",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!5",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!6",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!7",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!8",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!9",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!0",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!0",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!1",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!2",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!3",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!4",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!5",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!6",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!7",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!8",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!1",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!2",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!3",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!4",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!5",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!6",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!7",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!8",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!9",
+                             "function":  "Jump",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!0",
+                             "function":  "Jump",
+                             "type":  "function"
+                         }
+                     ]
     },
     {
         "id":  35,
         "filename":  "Macros.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\Macros.ahk",
         "created":  "2026-08-12 15:08:48",
-        "modified":  "2026-09-16 08:44:58",
+        "modified":  "2026-10-07 00:26:43",
         "hotkeys":  [
+                        "^+!k",
+                        "^+!r",
+                        "^+!p",
+                        "^+!a",
+                        "^sc029",
+                        "+sc029",
+                        "!sc029",
+                        "#sc029",
+                        "#!r",
+                        "^#!r",
                         "\u003e^j",
                         "\u003e^k",
                         "\u003e^r",
-                        "+#R",
-                        "+#P",
+                        "+#r",
+                        "+#p",
                         "^#x",
-                        "^#Left",
-                        "^#Right",
-                        "^!F",
+                        "^+#s",
+                        "^Space",
+                        "^+g",
+                        "#WheelUp",
+                        "#WheelDown",
+                        "#MButton",
                         "\u003e^\u003e!Tab",
                         "\u003e!Tab",
-                        "\u003e^\u003e!\u003e+Tab",
+                        "#+!Tab",
                         "^#!l",
                         "^+!x",
                         "^#!x",
-                        "\u003e^p",
-                        "+!F"
+                        "\u003e^p"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "\u003e^j",
+                             "hotkey":  "^+!k",
+                             "function":  "KillAllNonWhitelisted",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!r",
+                             "function":  "ReloadAllNonWhitelisted",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!p",
+                             "function":  "SetPauseAllNonWhitelisted",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^+!a",
+                             "function":  "Run",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^sc029",
+                             "function":  "DllCall",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "+sc029",
+                             "function":  "Shutdown",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "!sc029",
+                             "function":  "Shutdown",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#sc029",
+                             "function":  "Shutdown",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!r",
+                             "function":  "Run",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^#!r",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "\u003e^j",
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
                              "hotkey":  "\u003e^k",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
                              "hotkey":  "\u003e^r",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
-                             "hotkey":  "+#R",
-                             "function":  null,
-                             "type":  "inline"
+                             "hotkey":  "+#r",
+                             "function":  "Reload",
+                             "type":  "function"
                          },
                          {
-                             "hotkey":  "+#P",
-                             "function":  null,
-                             "type":  "inline"
+                             "hotkey":  "+#p",
+                             "function":  "Pause",
+                             "type":  "function"
                          },
                          {
                              "hotkey":  "^#x",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "WinClose",
+                             "type":  "function"
                          },
                          {
-                             "hotkey":  "^#Left",
-                             "function":  null,
-                             "type":  "inline"
+                             "hotkey":  "^+#s",
+                             "function":  "DllCall",
+                             "type":  "function"
                          },
                          {
-                             "hotkey":  "^#Right",
+                             "hotkey":  "^Space",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
                          },
                          {
-                             "hotkey":  "^!F",
+                             "hotkey":  "^+g",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "#WheelUp",
+                             "function":  "Send",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#WheelDown",
+                             "function":  "Send",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#MButton",
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
                              "hotkey":  "\u003e^\u003e!Tab",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
                              "hotkey":  "\u003e!Tab",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "Send",
+                             "type":  "function"
                          },
                          {
-                             "hotkey":  "\u003e^\u003e!\u003e+Tab",
+                             "hotkey":  "#+!Tab",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
                          },
                          {
                              "hotkey":  "^#!l",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
                          },
                          {
                              "hotkey":  "^+!x",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
                          },
                          {
                              "hotkey":  "^#!x",
                              "function":  null,
-                             "type":  "inline"
+                             "type":  "block"
                          },
                          {
                              "hotkey":  "\u003e^p",
-                             "function":  null,
-                             "type":  "inline"
-                         },
-                         {
-                             "hotkey":  "+!F",
-                             "function":  null,
-                             "type":  "inline"
+                             "function":  "Send",
+                             "type":  "function"
                          }
                      ]
     },
@@ -596,20 +1182,30 @@
         "filename":  "AnywherePowerShell.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\AnywherePowerShell.ahk",
         "created":  "2026-08-18 16:34:44",
-        "modified":  "2026-08-18 16:53:15",
+        "modified":  "2026-08-18 16:56:29",
         "hotkeys":  [
 
-                    ]
+                    ],
+        "bindings":  [
+
+                     ]
     },
     {
         "id":  37,
         "filename":  "NotebookTranspUp.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\NotebookTranspUp.ahk",
         "created":  "2026-08-20 00:44:13",
-        "modified":  "2026-08-20 04:41:17",
+        "modified":  "2026-09-08 13:13:30",
         "hotkeys":  [
                         "#!t"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!t",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  39,
@@ -620,7 +1216,19 @@
         "hotkeys":  [
                         "#!i",
                         "^Esc"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!i",
+                             "function":  null,
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "^Esc",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
     },
     {
         "id":  40,
@@ -630,7 +1238,14 @@
         "modified":  "2026-06-18 14:58:52",
         "hotkeys":  [
                         "#!s"
-                    ]
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!s",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
     },
     {
         "id":  41,
@@ -747,29 +1362,34 @@
         "filename":  "PostIts.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\PostIts.ahk",
         "created":  "2026-09-18 11:57:13",
-        "modified":  "2026-09-18 16:34:04",
+        "modified":  "2026-11-05 13:23:08",
         "hotkeys":  [
-                        "MButton"
+                        "^MButton",
+                        "^!c",
+                        "^!r",
+                        "^!f"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "MButton",
+                             "hotkey":  "^MButton",
+                             "function":  null,
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "^!c",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "^!r",
+                             "function":  "Reload",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "^!f",
                              "function":  null,
                              "type":  "block"
                          }
-                     ]
-    },
-    {
-        "id":  45,
-        "filename":  "FocusGuard.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\FocusGuard.ahk",
-        "created":  "2026-08-27 13:36:00",
-        "modified":  "2026-09-02 00:56:47",
-        "hotkeys":  [
-
-                    ],
-        "bindings":  [
-
                      ]
     },
     {
@@ -852,7 +1472,7 @@
         "filename":  "EmergencyOps.ahk",
         "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\EmergencyOps.ahk",
         "created":  "2026-09-25 16:30:33",
-        "modified":  "2026-09-25 17:01:31",
+        "modified":  "2026-10-05 21:18:53",
         "hotkeys":  [
                         "\u003e^\u003e!o",
                         "\u003e^\u003e!m"
@@ -872,18 +1492,336 @@
     },
     {
         "id":  50,
-        "filename":  "FocusGuardv2.ahk",
-        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\FocusGuardv2.ahk",
-        "created":  "2026-09-25 16:36:24",
-        "modified":  "2026-09-25 20:30:51",
+        "filename":  "FocusGuardv6.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\FocusGuardv6.ahk",
+        "created":  "2026-10-04 20:49:33",
+        "modified":  "2026-10-05 10:51:16",
         "hotkeys":  [
-                        "#!f"
+                        "~*LButton",
+                        "~*RButton",
+                        "~*MButton",
+                        "\u003e^\u003e!v"
                     ],
         "bindings":  [
                          {
-                             "hotkey":  "#!f",
+                             "hotkey":  "~*LButton",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "~*RButton",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "~*MButton",
                              "function":  null,
                              "type":  "block"
+                         },
+                         {
+                             "hotkey":  "\u003e^\u003e!v",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  51,
+        "filename":  "FocusTracker.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\FocusTracker.ahk",
+        "created":  "2026-10-04 20:14:32",
+        "modified":  "2026-10-04 20:15:39",
+        "hotkeys":  [
+
+                    ],
+        "bindings":  [
+
+                     ]
+    },
+    {
+        "id":  52,
+        "filename":  "VaultGuardToggle.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\VaultGuardToggle.ahk",
+        "created":  "2026-10-03 12:44:22",
+        "modified":  "2026-10-04 16:49:17",
+        "hotkeys":  [
+                        "!v"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "!v",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  54,
+        "filename":  "SetOllamaControl.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\SetOllamaControl.ahk",
+        "created":  "2026-05-14 03:27:22",
+        "modified":  "2026-07-05 22:53:19",
+        "hotkeys":  [
+                        "#!o"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!o",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
+    },
+    {
+        "id":  55,
+        "filename":  "SoftwareLoader.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\SoftwareLoader.ahk",
+        "created":  "2026-10-06 13:24:34",
+        "modified":  "2026-10-06 13:24:35",
+        "hotkeys":  [
+                        "+!s"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "+!s",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  56,
+        "filename":  "AutoCalculateWindows.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\AutoCalculateWindows.ahk",
+        "created":  "2026-10-07 09:46:35",
+        "modified":  "2026-10-07 09:49:53",
+        "hotkeys":  [
+                        "^#+k",
+                        "^#+s"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#+k",
+                             "function":  null,
+                             "type":  "block"
+                         },
+                         {
+                             "hotkey":  "^#+s",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  57,
+        "filename":  "ToggleDesktopIcons.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\ToggleDesktopIcons.ahk",
+        "created":  "2026-10-28 17:31:00",
+        "modified":  "2026-10-28 17:37:44",
+        "hotkeys":  [
+                        "#+d"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#+d",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  58,
+        "filename":  "BatchNormalizeClips.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\BatchNormalizeClips.ahk",
+        "created":  "2026-11-05 12:03:35",
+        "modified":  "2026-11-05 13:28:41",
+        "hotkeys":  [
+                        "+!g"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "+!g",
+                             "function":  null,
+                             "type":  "block"
+                         }
+                     ]
+    },
+    {
+        "id":  59,
+        "filename":  "ArtistOrganizerv2.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\Music\\ArtistOrganizerv2.ahk",
+        "created":  "2026-11-06 20:55:19",
+        "modified":  "2026-11-06 20:56:14",
+        "hotkeys":  [
+                        "^!a"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^!a",
+                             "function":  "OrganizeCurrentFolder",
+                             "type":  "function"
+                         }
+                     ]
+    },
+    {
+        "id":  60,
+        "filename":  "DisplayToDo.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\DisplayToDo.ahk",
+        "created":  "2026-08-01 08:37:51",
+        "modified":  "2026-09-25 11:43:07",
+        "hotkeys":  [
+                        "\u003c#\u003c!j",
+                        "\u003c^\u003c#j",
+                        "\u003c+\u003c!j"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "\u003c#\u003c!j",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c#j",
+                             "function":  null,
+                             "type":  "inline"
+                         },
+                         {
+                             "hotkey":  "\u003c+\u003c!j",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
+    },
+    {
+        "id":  61,
+        "filename":  "MoveRecurseTopLevel.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\MoveRecurseTopLevel.ahk",
+        "created":  "2026-03-11 03:10:25",
+        "modified":  "2026-11-11 15:07:49",
+        "hotkeys":  [
+                        "^#m"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^#m",
+                             "function":  null,
+                             "type":  "inline"
+                         }
+                     ]
+    },
+    {
+        "id":  62,
+        "filename":  "WebApps.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\WebApps.ahk",
+        "created":  "2026-11-12 22:15:33",
+        "modified":  "2026-11-13 16:25:57",
+        "hotkeys":  [
+                        "WheelUp",
+                        "WheelDown",
+                        "Up",
+                        "Down",
+                        "Enter",
+                        "NumpadEnter"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "WheelUp",
+                             "function":  "PopMove",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "WheelDown",
+                             "function":  "PopMove",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "Up",
+                             "function":  "PopMove",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "Down",
+                             "function":  "PopMove",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "Enter",
+                             "function":  "PopLaunch",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "NumpadEnter",
+                             "function":  "PopLaunch",
+                             "type":  "function"
+                         }
+                     ]
+    },
+    {
+        "id":  63,
+        "filename":  "Liquid Downloadsv2.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\Music\\Liquid Downloadsv2.ahk",
+        "created":  "2026-11-09 14:25:53",
+        "modified":  "2026-11-09 21:04:52",
+        "hotkeys":  [
+                        "#!y",
+                        "#!v",
+                        "#!u"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "#!y",
+                             "function":  "LG_Start",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!v",
+                             "function":  "LG_Start",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "#!u",
+                             "function":  "LG_Preview",
+                             "type":  "function"
+                         }
+                     ]
+    },
+    {
+        "id":  64,
+        "filename":  "NoteGrab.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\NoteGrab.ahk",
+        "created":  "2026-11-23 23:19:39",
+        "modified":  "2026-11-25 00:14:17",
+        "hotkeys":  [
+                        "\u003c^\u003c!n",
+                        "\u003c^\u003c!+n"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "\u003c^\u003c!n",
+                             "function":  "GrabLatestNote",
+                             "type":  "function"
+                         },
+                         {
+                             "hotkey":  "\u003c^\u003c!+n",
+                             "function":  "Calibrate",
+                             "type":  "function"
+                         }
+                     ]
+    },
+    {
+        "id":  65,
+        "filename":  "WifiReset.ahk",
+        "path":  "C:\\Users\\brigi\\Documents\\Jason\\Scripts\\WifiReset.ahk",
+        "created":  "2026-12-10 00:31:50",
+        "modified":  "2026-12-10 00:31:51",
+        "hotkeys":  [
+                        "^!w"
+                    ],
+        "bindings":  [
+                         {
+                             "hotkey":  "^!w",
+                             "function":  null,
+                             "type":  "inline"
                          }
                      ]
     }

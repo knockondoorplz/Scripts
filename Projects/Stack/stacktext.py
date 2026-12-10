@@ -27,5 +27,5 @@ if __name__ == "__main__":
             for root, _, files in os.walk(target):
                 for file in files:
                     # Filter: Only text-like extensions
-                    if file.endswith(('.txt', '.md', '.ahk', '.py', '.ps1', '.html', '.htm', '.css', '.js', '.json', '.csv', '.tsx', '.yaml', '.log', '.xlsx', '.rtf', '.odt', '.conf', '.bat', '.h', '.cpp')):
+                    if file.endswith(('.txt', '.md', '.ahk', '.py', '.ps1', '.html', '.htm', '.css', '.js', '.json', '.csv', '.tsv', '.tsx', '.yaml', '.log', '.xlsx', '.rtf', '.odt', '.conf', '.bat', '.h', '.cpp')):
                         process_single_file(os.path.join(root, file))

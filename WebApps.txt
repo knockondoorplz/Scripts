@@ -1,0 +1,15 @@
+Claude|https://claude.ai/new|zclaude|✳️
+ChatGPT|https://chatgpt.com|zchatgpt|🌀
+Gemini|https://gemini.google.com|zgemini|♊
+Copilot|https://copilot.microsoft.com|zcopilot|🛩️
+YouTube|https://www.youtube.com|zyoutube|📺
+Spotify|https://open.spotify.com|zspotify|🎧
+Perplexity|https://www.perplexity.ai|zperplexity|🔮
+Grok|https://grok.com|zgrok|🛸
+DeepSeek|https://chat.deepseek.com|zdeepseek|🐋
+Pinterest|https://www.pinterest.com|zpinterest|📌
+GitHub|https://github.com|zgithub|🐙
+Khan Academy|https://www.khanacademy.org|zkhan|🎓
+Bitwarden|https://vault.bitwarden.com|zbitwarden|🔐
+Gmail|https://mail.google.com|zgmail|📬
+Translate|https://translate.google.com|ztranslate|🌐

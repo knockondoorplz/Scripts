@@ -5,22 +5,21 @@
 >^>!o:: {
     selectedFile := FileSelect(3, "C:\Users\brigi\Documents\Jason\Scripts", "Emergency Open File", "All Files (*.*)")
     if (selectedFile != "") {
-        A_Clipboard := selectedFile  ; Fixed typo (removed trailing l)
+        A_Clipboard := selectedFile
         ToolTip("Path Copied & Opening in Notepad: " . selectedFile)
         SetTimer(() => ToolTip(), -2500)
-        Run('notepad.exe "' selectedFile '"')  ; Fixed quote concatenation
+        Run('notepad.exe "' selectedFile '"')
     }
 }
 
 ; >^>!m -> Emergency Quick File Mover (Bypasses Explorer completely)
 >^>!m:: {
     srcFile := FileSelect(3, "C:\Users\brigi\Documents\Jason\Scripts\", "Select File to Move", "All Files (*.*)")
-    if (srcFile = "")
+    if (srcFile == "")
         return
         
-    ; Fixed parameter structure: Options, StartingFolder, Prompt
-    destDir := FileSelectFolder(, "C:\Users\brigi\Documents\Jason\Scripts\", "Select Destination Folder")
-    if (destDir = "")
+    destDir := DirSelect("C:\Users\brigi\Documents\Jason\Scripts\", 3, "Select Destination Folder")
+    if (destDir == "")
         return
         
     SplitPath(srcFile, &fileName)

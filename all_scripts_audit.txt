@@ -1,0 +1,2882 @@
+
+
+--- STACKED: RunExplorer.ahk ---
+; Start File Explorer
+^#!r::
+Run, taskkill /f /im explorer.exe,, Hide
+Sleep, 300
+Run, explorer.exe
+return
+
+; Win + Alt + R to instantly reset File Explorer
+#!r::
+Run, taskkill /f /im explorer.exe,, Hide
+Sleep, 400
+Run, explorer.exe
+return
+
+
+--- STACKED: RemapShowDesktop.ahk ---
+; Hold Right Click and scroll Down to Minimize All
+RButton & WheelDown::
+{
+    Send, #m
+}
+return
+
+; Hold Right Click and scroll Up to Restore All
+RButton & WheelUp::Send, +#mt::
+Send, +#m
+return
+
+; Restore normal right-click when clicked alone
+RButton::Click, Right
+
+
+--- STACKED: PostIts.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+global g_hue := 0
+
+MButton:: {
+    A_Clipboard := ""
+    Send("^c")
+    if !ClipWait(0.15)
+        return
+    
+    liftedText := A_Clipboard
+    if (liftedText = "")
+        return
+
+    CoordMode("Mouse", "Screen")
+    MouseGetPos(&mX, &mY)
+    
+    lineArray := StrSplit(liftedText, "`n", "`r")
+    lineCount := lineArray.Length
+    
+    maxLen := 0
+    for each, line in lineArray {
+        if (StrLen(line) > maxLen)
+            maxLen := StrLen(line)
+    }
+    
+    boxWidth := Max(Min(maxLen * 8 + 25, 400), 120)
+    boxHeight := Max(lineCount * 18 + 20, 40)
+
+    ; Borderless, tooltip-style floating window
+    note := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x08000000")
+    note.BackColor := "0A192F"
+    
+    note.SetFont("s14", "Neotriad")
+    txtCtrl := note.Add("Text", "x12 y10 w" (boxWidth - 24) " h" (boxHeight - 20) " BackgroundTrans c64FFDA", liftedText)
+    
+    ; Drag window from anywhere on the note
+    txtCtrl.OnEvent("Click", (*) => PostItDrag(note))
+    note.OnEvent("ContextMenu", (*) => note.Destroy())
+    HotKey("Escape", (*) => note.Destroy(), "On")
+    
+    note.Show("w" boxWidth " h" boxHeight " x" (mX + 15) " y" (mY + 15))
+    
+    ; Spin up a fast timer to cycle the font through a smooth rainbow spectrum while it's open
+    SetTimer(() => CycleRainbowFont(txtCtrl, note), 50)
+}
+
+CycleRainbowFont(ctrl, guiObj) {
+    global g_hue
+    if !WinExist(guiObj.Hwnd) {
+        SetTimer(, 0)
+        return
+    }
+    g_hue := Mod(g_hue + 3, 360)
+    rgbColor := HSL2RGB_Hex(g_hue, 1.0, 0.7)
+    ctrl.Opt("c" rgbColor)
+}
+
+PostItDrag(guiObj) {
+    PostMessage(0xA1, 2, 0, guiObj.Hwnd)
+}
+
+HSL2RGB_Hex(h, s, l) {
+    c := (1 - Abs(2 * l - 1)) * s
+    x := c * (1 - Abs(Mod(h / 60, 2) - 1))
+    m := l - c/2
+    if (h >= 0 && h < 60)
+        r := c, g := x, b := 0
+    else if (h >= 60 && h < 120)
+        r := x, g := c, b := 0
+    else if (h >= 120 && h < 180)
+        r := 0, g := c, b := x
+    else if (h >= 180 && h < 240)
+        r := 0, g := x, b := c
+    else if (h >= 240 && h < 300)
+        r := x, g := 0, b := c
+    else
+        r := c, g := 0, b := x
+    
+    ri := Integer((r + m) * 255)
+    gi := Integer((g + m) * 255)
+    bi := Integer((b + m) * 255)
+    return Format("{:02X}{:02X}{:02X}", ri, gi, bi)
+}
+
+--- STACKED: MusicDownloader.ahk ---
+#NoEnv
+SendMode Input
+SetWorkingDir %A_ScriptDir%
+
+; Hotkey: Win+Alt+Y
+#Requires AutoHotkey v1.1
+#SingleInstance Force
+
+#!y::
+{
+    base := "C:\Users\brigi\Music\μюζικ"
+    url := Clipboard
+
+    if (url = "")
+    {
+        MsgBox, 48, Error, Clipboard is empty. Copy a YouTube or YouTube Music URL first.
+        return
+    }
+
+    ; Clean up potential whitespace or trailing newlines from clipboard
+    url := Trim(url, "`r`n `t")
+
+    ; Target output template matching your working command-line syntax
+    outtmpl := base . "/%(artist|uploader)s - %(album|playlist_title|uploader)s/%(title)s.%(ext)s"
+
+    ; Construct command safely utilizing explicit double quotes for the path
+    cmd := "yt-dlp -x --audio-format mp3 --embed-metadata -o """ . outtmpl . """ """ . url . """"
+
+    ; Debug line to verify exact string structure if needed
+    ; FileAppend, %cmd%`n, %A_Temp%\debug_cmd.txt
+
+    ; Execute via PowerShell capturing stdout/stderr cleanly
+    RunWait, powershell -Command "& { %cmd% }" > "%A_Temp%\yt_out.txt",, Hide
+
+    FileRead, yout, %A_Temp%\yt_out.txt
+
+    ; Universal destination match
+    RegExMatch(yout, "i)Destination:\s*(.*)$", m)
+
+    if (m1 != "")
+    {
+        SplitPath, m1, , outfolder
+        MsgBox, 64, Done, Playlist downloaded to:`n%outfolder%
+    }
+    else
+    {
+        MsgBox, 64, Done, Download completed, but output folder could not be detected. Check destination directory.
+    }
+}
+return
+
+; Hotkey: Ctrl+Alt+V
+^!v::
+    base := "H:\Audiolibros"
+    url := Clipboard
+
+    if (url = "")
+    {
+        MsgBox, 48, Error, Clipboard is empty. Copy a URL first.
+        return
+    }
+
+    FormatTime, timestamp,, yyyy-MM-dd_HH-mm-ss
+    outdir := base . "\DL_" . timestamp
+
+    FileCreateDir, %outdir%
+
+    ; Note the added -o before the path:
+    cmd := "yt-dlp -o """ . outdir . "\%(playlist_index)s - %(title)s.%(ext)s"" """ . url . """"
+
+    ; ",, Hide": Removed 'Hide' temporarily so you can see if yt-dlp prints an error
+    RunWait, %ComSpec% /k %cmd%
+
+    MsgBox, 64, Done, Playlist downloaded to:`n%outdir%
+return
+
+--- STACKED: EmergencyOps.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; >^>!o -> Emergency Open in Notepad & Copy Path
+>^>!o:: {
+    selectedFile := FileSelect(3, "C:\Users\brigi\Documents\Jason\Scripts", "Emergency Open File", "All Files (*.*)")
+    if (selectedFile != "") {
+        A_Clipboard := selectedFile  ; Fixed typo (removed trailing l)
+        ToolTip("Path Copied & Opening in Notepad: " . selectedFile)
+        SetTimer(() => ToolTip(), -2500)
+        Run('notepad.exe "' selectedFile '"')  ; Fixed quote concatenation
+    }
+}
+
+; >^>!m -> Emergency Quick File Mover (Bypasses Explorer completely)
+>^>!m:: {
+    srcFile := FileSelect(3, "C:\Users\brigi\Documents\Jason\Scripts\", "Select File to Move", "All Files (*.*)")
+    if (srcFile = "")
+        return
+        
+    ; Fixed parameter structure: Options, StartingFolder, Prompt
+    destDir := FileSelectFolder(, "C:\Users\brigi\Documents\Jason\Scripts\", "Select Destination Folder")
+    if (destDir = "")
+        return
+        
+    SplitPath(srcFile, &fileName)
+    destPath := destDir "\" fileName
+    
+    try {
+        FileMove(srcFile, destPath, 1) ; 1 = overwrite if exists
+        A_Clipboard := destPath
+        ToolTip("Successfully Moved to:`n" . destPath)
+        SetTimer(() => ToolTip(), -3500)
+    } catch as err {
+        MsgBox("Move failed: " . err.Message, "Emergency Mover Error", 16)
+    }
+}
+
+--- STACKED: FocusGuardv2.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+global LastActiveWinID := 0
+global IsGuarding := true
+
+; Register Windows Shell Hook to catch focus changes instantly (Zero CPU polling!)
+myGui := Gui()
+DllCall("RegisterShellHookWindow", "UInt", myGui.Hwnd)
+msgNum := DllCall("RegisterWindowMessage", "Str", "SHELLHOOKMESSAGE")
+OnMessage(msgNum, ShellMessage)
+
+ShellMessage(wParam, lParam, msg, hwnd) {
+    global LastActiveWinID, IsGuarding
+    if (!IsGuarding)
+        return
+
+    ; HSHELL_WINDOWACTIVATED = 4, HSHELL_GETMINRECT = 5
+    if (wParam = 4) {
+        activeHwnd := lParam
+        try {
+            activeClass := WinGetClass(activeHwnd)
+            ; Ignore AHK GUIs, tooltips, and context menus
+            if (activeClass != "AutoHotkeyGUI" && activeClass != "#32768" && activeHwnd != A_ScriptHwnd) {
+                LastActiveWinID := activeHwnd
+            }
+        }
+    }
+}
+
+; Global Hotkey to toggle Focus Guard on/off if an app fights too hard:
+#!f:: {
+    global IsGuarding
+    IsGuarding := !IsGuarding
+    status := IsGuarding ? "ENABLED" : "DISABLED"
+    ToolTip("FocusGuard is now " . status)
+    SetTimer(() => ToolTip(), -2000)
+}
+
+--- STACKED: CurrentWindowNewPowershell.ahk ---
+; ==============================================================================
+; 1. OPEN TERMINAL AT ACTIVE FILE EXPLORER LOCATION
+; Shortcut: Ctrl + Alt + T
+; ==============================================================================
+^!t::
+ExplorerPath := GetActiveExplorerPath()
+if (ExplorerPath != "")
+{
+    Run, wt.exe -d "%ExplorerPath%"
+}
+else
+{
+    Run, wt.exe
+}
+return
+
+
+; ==============================================================================
+; 2. OPEN TERMINAL AT ACTIVE FILE EXPLORER LOCATION (AS ADMIN)
+; Shortcut: Ctrl + Shift + Alt + T
+; ==============================================================================
+^+!t::
+ExplorerPath := GetActiveExplorerPath()
+if (ExplorerPath != "")
+{
+    Run, *RunAs wt.exe -d "%ExplorerPath%"
+}
+else
+{
+    Run, *RunAs wt.exe
+}
+return
+
+
+; ==============================================================================
+; 3. PLAIN OLD TERMINAL AS ADMIN (DEFAULT LOCATION / SCRIPTS)
+; Shortcut: Ctrl + Win + T  (Replaces #!t to avoid transparency script conflict)
+; ==============================================================================
+^#t::
+Run, *RunAs wt.exe
+return
+
+
+; ==============================================================================
+; HELPER FUNCTION: GRAB ACTIVE FILE EXPLORER PATH (AHK v1 Compatible)
+; ==============================================================================
+GetActiveExplorerPath() {
+    WinGet, hwnd, ID, A
+    try {
+        for window in ComObjCreate("Shell.Application").Windows {
+            if (window.HWND == hwnd) {
+                return window.Document.Folder.Self.Path
+            }
+        }
+    }
+    return ""
+}
+
+--- STACKED: SystemPowerSuite.ahk ---
+; === SYSTEM POWER SUITE ===
+
+; Ctrl + ` -> Sleep
+^`::
+DllCall("PowrProf\SetSuspendState", "int", 0, "int", 1, "int", 0)
+return
+
+; Alt + ` -> Sign Out
+!`::
+Shutdown, 0
+return
+
+; Win + ` -> Restart
+#`::
+Shutdown, 2
+return
+
+; Win + Alt + ` -> Shut Down (Requires intentional 2-modifier press)
+#!`::
+Shutdown, 1
+return
+
+--- STACKED: MoveTimeController.ahk ---
+>^>!t::
+{
+    TimeController := "C:\Users\brigi\Documents\GitHub\Biome Simulator\TimeController\build\TimeController_artefacts\Release\VST3\Time Controller.vst3\Contents\x86_64-win\Time Controller.vst3"
+    vst3Folder     := "C:\Program Files\Common Files\VST3\"
+    FileMove, %TimeController%, %vst3Folder%
+}
+return
+
+--- STACKED: EmergencyFileBrowser.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+^+!f:: {
+    ; Default to user profile / home base instead of hardcoded folder
+    targetDir := "C:\Users\brigi\Downloads"
+    if !DirExist(targetDir)
+        targetDir := A_MyDocuments
+
+    browserGui := Gui("+ToolWindow +AlwaysOnTop +Resize", "Emergency File Browser - " targetDir)
+    browserGui.BackColor := "1E1E1E"
+    browserGui.SetFont("cFFFFFF s10", "Segoe UI")
+    
+    lv := browserGui.Add("ListView", "w550 h380 Background252525 c00FFCC", ["File Name", "Size (KB)", "Modified"])
+    
+    PopulateList(lv, targetDir)
+
+    lv.OnEvent("DoubleClick", (*) => OpenSelectedFile(lv, &targetDir))
+    browserGui.Show()
+}
+
+PopulateList(lv, dir) {
+    lv.Delete()
+    loop files dir "\*.*" {
+        fileTime := A_LoopFileTimeModified
+        formattedTime := FormatTime(fileTime, "yyyy-MM-dd HH:mm")
+        lv.Add("", A_LoopFileName, A_LoopFileSizeKB, formattedTime)
+    }
+    lv.ModifyCol(1, 320)
+    lv.ModifyCol(2, 90)
+    lv.ModifyCol(3, 120)
+}
+
+OpenSelectedFile(lv, &dir) {
+    rowNumber := lv.GetNext(0, "Focused")
+    if (rowNumber = 0)
+        return
+    fileName := lv.GetText(rowNumber, 1)
+    fullPath := dir "\" fileName
+    if DirExist(fullPath) {
+        dir := fullPath
+        PopulateList(lv, dir)
+    } else {
+        Run('"' fullPath '"')
+    }
+}
+
+--- STACKED: DisplayToDo.ahk ---
+#Requires Autohotkey v2
+
+<#<!j::
+{
+Run("notepad.exe H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🔱👁‍🗨\🔱👁‍🗨.md")
+}
+
+<^<#j::
+{
+Run("notepad.exe H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Some @%$! Code.md")
+}
+
+<+<!j::
+{
+Run("notepad.exe H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\For Agents.md")
+}
+
+e Essential Brain Upload
+
+;===== LAUNCH OPTIONS =====
+#NoEnv
+#SingleInstance Force
+SendMode Input
+
+
+;===== SYSTEM / NAVIGATION =====
+; #IfWinActive ahk_exe explorer. Exe
+>^j::Send !{Left}        ; Right Ctrl+J → Back
+return
+>^k::Send !{Right}       ; Right Ctrl+K → Forward
+>^r::Send {F2}           ; Right Ctrl+R → Rename
+
+
+;===== GLOBAL SYSTEM CONTROL =====
+; +#X::ExitApp            ; Shift+Win+X → exit AHK
++#R::Reload             ; Shift+Win+R → reload script
++#P::Pause              ; Shift+Win+P → pause all hotkeys
+^#x::WinClose, A         ; Ctrl+Win+X → force quit active window
+^#Left::WinMove, A,, 0,0,960,1080  ; Win+← → move left half (adjust for your resolution)
+^#Right::WinMove, A,, 960,0,960,1080 ; Win+→ → move right half
+
+;===== FOCUS MODES (for DAW work) =====
+; Toggle “focus mode” — kills distractions like Explorer/Taskbar popups
+; (placeholder: can expand later with WinHide, process priority, etc.)
+^!F::
+    MsgBox, Focus mode engaged — clear the decks!
+Return
+
+;===== HOTSTRINGS / MACROS =====
+; C = Case sensitive
+
+:C:AHK::AutoHotkey
+
+:*:needzilp::N33DZ1LP⚡
+:*:jlb0::jlb0467@gmail.com
+:*:knocko::knockondoorplz@gmail.com
+:*:dig0::digital.identifier0@gmail.com
+
+::hte::the
+::hte::the
+::htere::ther
+::hteir::their
+::htought::thought
+:*?:ugth::ught
+:*?:igth::ight
+:*?:nght::ngth
+:*?:nht::nth
+:*?:ehat::what
+::i::I
+::swe::wel
+::asway::away
+::sript::script
+::meanuful::meaningful
+::meanfiulf::meaningful
+::meaninful::meaningful
+::beautuifl::beautiful
+::beautufl::beautiful
+::beautilf::beautiful
+::speicfically::specifically
+::speiciflaly::specifically
+::deisplayed::displayed
+::deaisplayed::displayed
+
+;===== PERSONAL MACROS =====
+#!-::
+Send, {Home}{Enter}{Up}-{Space}
+return
+
+
+>^>!Tab::
+Send, {Space 4}{Left 4}{Down}
+return
+
+>!Tab::
+Send, {Space 4}
+return
+
+>^>!>+Tab::
+Clipboard := ""
+Send, ^c
+ClipWait, 1
+Lines := StrSplit(Clipboard, "`n", "`r")
+NewText := ""
+for index, line in Lines
+{
+    if (line = "" && index = Lines.MaxIndex())
+        continue
+    NewText .= "    " line
+    if (index < Lines.MaxIndex())
+        NewText .= "`n"
+Clipboard := NewText
+Send, ^v
+return
+}
+
+^#!l::
+Send, ^s
+ClipWait, 1
+Send, #!l
+return
+
+^+!x::
+Send, ^s
+ClipWait, 1
+Send, ^#x
+return
+
+^#!x::
+Send, ^#!l
+ClipWait, 1
+Send, ^#x
+return
+
+>^p::Send, +{F10}
+
+;===== END OF SCRIPT =====
+
+/*
+;────────────────────────────────────────────
+; FLOW STATE MODE — toggle all distractions off/on
+;────────────────────────────────────────────
+
+Flowstate := false
+
++!F:: ; Ctrl+Alt+F to toggle Flow State Mode
+If (flowstate) {
+    ; ==== TURN OFF FLOW MODE ====
+    Flowstate := false
+    Run, taskbar show
+    Run, desktop show
+    Run, powercfg -setactive SCHEME_BALANCED, , Hide
+    Sleep, 100
+    Run, nircmd. Exe monitor on  ; optional: if you’re using NirCmd for monitor control
+    SoundPlay, *16              ; little “ding” to confirm
+    TrayTip, Flow State, Disengaged — systems normal, 2, 1
+} else {
+    ; ==== TURN ON FLOW MODE ====
+    Flowstate := true
+    Run, taskbar hide
+    Run, desktop hide
+    Run, powercfg -setactive SCHEME_PERFORMANCE, , Hide
+    Sleep, 100
+    SoundPlay, *64              ; “click” tone for entry
+    TrayTip, Flow State, Engaged — distractions nullified, 2, 1
+}
+Return
+*\
+
+--- STACKED: DiffSelect.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; ---------------------------------------------------------------
+; DIFFSELECT — capture two text selections, diff them, show it fast
+;
+; Ctrl+Alt+D       : capture selected text -> slot A
+;                    (press again over different text) -> slot B,
+;                    auto-runs `git diff --no-index` on A vs B,
+;                    pops the diff up in a light GUI, clears slots
+; Ctrl+Alt+Shift+D : manual reset -- clears slot A/B if you captured
+;                    A and bailed before ever doing side B
+; Ctrl+Win+D       : force-closes the popup and clears both temp
+;                    files regardless of state, no matter what has
+;                    focus. Note: Ctrl+Win+D is normally Windows'
+;                    "new virtual desktop" shortcut -- this script's
+;                    hook takes priority, but rebind below if you
+;                    ever see a phantom desktop appear.
+;
+; Requires git.exe in PATH.
+; ---------------------------------------------------------------
+
+TempA := A_Temp "\diffselect_a.txt"
+TempB := A_Temp "\diffselect_b.txt"
+ResultFile := A_Temp "\diffselect_result.txt"
+global CurrentDiffGui := 0
+
+CaptureSelection() {
+    savedClip := ClipboardAll()
+    A_Clipboard := ""
+    Send("^c")
+    if !ClipWait(0.5) {
+        A_Clipboard := savedClip
+        return ""
+    }
+    text := A_Clipboard
+    A_Clipboard := savedClip
+    return text
+}
+
+FlashTip(msg, ms := 1800) {
+    ToolTip(msg)
+    SetTimer(() => ToolTip(), -ms)
+}
+
+CloseCurrentDiff(*) {
+    global CurrentDiffGui
+    if CurrentDiffGui {
+        try CurrentDiffGui.Destroy()
+        CurrentDiffGui := 0
+    }
+}
+
+ShowDiffPopup(diffText) {
+    global CurrentDiffGui
+    CloseCurrentDiff()
+
+    g := Gui("+AlwaysOnTop -Caption +Border +ToolWindow", "Diff")
+    g.BackColor := "1e1e1e"
+    g.MarginX := 6
+    g.MarginY := 6
+
+    lineCount := Max(StrSplit(diffText, "`n").Length, 3)
+    width := Min(900, A_ScreenWidth - 80)
+    height := Min(lineCount * 17 + 20, A_ScreenHeight - 120)
+
+    edit := g.Add("Edit", "ReadOnly -Wrap +VScroll w" width " h" height
+        " Background1e1e1e c00FF66", diffText)
+    edit.SetFont("s10", "Consolas")
+
+    g.Show("x" (A_ScreenWidth - width - 40) " y40")
+
+    CurrentDiffGui := g
+}
+
+^#d:: {
+    text := CaptureSelection()
+    if (text = "") {
+        FlashTip("DiffSelect: nothing selected / copy failed")
+        return
+    }
+
+    if !FileExist(TempA) {
+        FileAppend(text, TempA, "UTF-8")
+        FlashTip("DiffSelect: slot A captured. Select side B and hit Ctrl+Alt+D again.", 2200)
+        return
+    }
+
+    if FileExist(TempB)
+        FileDelete(TempB)
+    FileAppend(text, TempB, "UTF-8")
+
+    if FileExist(ResultFile)
+        FileDelete(ResultFile)
+
+    cmd := 'cmd.exe /c git diff --no-index --no-prefix "' TempA '" "' TempB '" > "' ResultFile '" 2>&1'
+    RunWait(cmd, , "Hide")
+
+    diffText := ""
+    if FileExist(ResultFile)
+        diffText := FileRead(ResultFile, "UTF-8")
+
+    if (diffText = "")
+        diffText := "(No differences found)"
+
+    ShowDiffPopup(diffText)
+
+    ; clear slots either way, popup or not
+    if FileExist(TempA)
+        FileDelete(TempA)
+    if FileExist(TempB)
+        FileDelete(TempB)
+}
+
+^+!d:: {
+    if FileExist(TempA)
+        FileDelete(TempA)
+    if FileExist(TempB)
+        FileDelete(TempB)
+    FlashTip("DiffSelect: slots cleared.")
+}
+
+^+#d:: {
+    CloseCurrentDiff()
+    if FileExist(TempA)
+        FileDelete(TempA)
+    if FileExist(TempB)
+        FileDelete(TempB)
+    FlashTip("DiffSelect: popup closed, slots cleared.")
+}
+
+
+--- STACKED: FocusGuardv3.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+global LastActiveWinID := 0
+global IsGuarding := true
+
+; Register Windows Shell Hook to catch focus changes instantly (Zero CPU overhead!)
+myGui := Gui()
+DllCall("RegisterShellHookWindow", "UInt", myGui.Hwnd)
+msgNum := DllCall("RegisterWindowMessage", "Str", "SHELLHOOKMESSAGE")
+OnMessage(msgNum, ShellMessage)
+
+ShellMessage(wParam, lParam, msg, hwnd) {
+    global LastActiveWinID, IsGuarding
+    if (!IsGuarding)
+        return
+
+    ; HSHELL_WINDOWACTIVATED = 4
+    if (wParam = 4) {
+        activeHwnd := lParam
+        try {
+            activeClass := WinGetClass(activeHwnd)
+            ; Ignore AHK GUIs, tooltips, and context menus so they don't lock your workflow
+            if (activeClass != "AutoHotkeyGUI" && activeClass != "#32768" && activeHwnd != A_ScriptHwnd) {
+                LastActiveWinID := activeHwnd
+            }
+        }
+    }
+}
+
+; Active Protection Enforcer: Triggers instantly on window change events
+; If another app violently steals focus while you're actively working, it snaps back.
+~LButton:: {
+    global LastActiveWinID, IsGuarding
+    if (!IsGuarding || LastActiveWinID == 0)
+        return
+        
+    try {
+        currentWin := WinGetID("A")
+        currentClass := WinGetClass(currentWin)
+        
+        if (currentClass == "AutoHotkeyGUI" || currentClass == "#32768")
+            return
+            
+        if (currentWin != 0 && currentWin != LastActiveWinID && WinExist(LastActiveWinID)) {
+            ; Check if user is holding modifier keys (allowing intentional hotkey switches)
+            if GetKeyState("Alt", "P") || GetKeyState("Ctrl", "P") || GetKeyState("LWin", "P") || GetKeyState("RWin", "P")
+                return
+                
+            WinActivate(LastActiveWinID)
+            ToolTip("Focus Guard Shielded! Restored focus.")
+            SetTimer(() => ToolTip(), -1500)
+        }
+    }
+}
+
+; Toggle Focus Guard on/off using your custom modifier hotkey: >^>!f
+>^>!f:: {
+    global IsGuarding
+    IsGuarding := !IsGuarding
+    status := IsGuarding ? "ENABLED" : "DISABLED"
+    ToolTip("FocusGuard V3 is now " . status)
+    SetTimer(() => ToolTip(), -2000)
+}
+
+--- STACKED: EmergencyDialog.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Win + Shift + O -> Native Open Dialog
+>^>!o:: {
+    selectedFile := ShowFileOpenDialog()
+    if (selectedFile != "") {
+        A_Clipboard := selectedFile
+        ToolTip("Path copied & opened: " . selectedFile)
+        SetTimer(() => ToolTip(), -2500)
+        Run('"' selectedFile '"')
+    }
+}
+
+; Win + Shift + S -> Native Save As / Target Dialog
+>^>!s:: {
+    selectedFile := ShowFileSaveDialog()
+    if (selectedFile != "") {
+        A_Clipboard := selectedFile
+        ToolTip("Target path copied: " . selectedFile)
+        SetTimer(() => ToolTip(), -2500)
+    }
+}
+
+ShowFileOpenDialog() {
+    o := ComObject("MsComDlg.CommonDialog")
+    ; Fallback to native FileSelect if COM dlg fails on modern builds:
+    selected := FileSelect(3, "C:\", "Emergency Open File", "All Files (*.*)")
+    return selected
+}
+
+ShowFileSaveDialog() {
+    selected := FileSelect("S", "C:\", "Emergency Save As", "All Files (*.*)")
+    return selected
+}
+
+--- STACKED: OmniPalettev0.1.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+#Include JSON.ahk
+
+; ==========================
+; OmniPalette v0.1
+; AHK v2.0.26
+; ==========================
+
+VaultRoot   := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃"
+TargetFile  := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Some @%$! Code.md"
+
+FavoritesFile := A_ScriptDir "\favorites.json"
+RecentFile    := A_ScriptDir "\recent.json"
+
+global CurrentTab      := "Search"
+global Notes           := []
+global DisplayedNotes  := []
+global PaletteGui      := ""
+global SearchBox       := ""
+global NoteList        := ""
+global Buttons         := Map()
+global LastNotePath    := ""
+
+global SpeedDials := Map(
+    1, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\For Agents.md",
+    2, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🌤Curricula\Fixed.md",
+    3, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Hover Responses.md",
+    4, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\Prompts\Prompts.md",
+    5, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Tools🔧\💻сøмքսէэя⌨️\Desktop Apps\AI Entities\ChatGPT\⚜ArtifactGPT.md",
+    6, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\🔮¡¡ΣΟΦΙΑ¡📜.md",
+    7, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\💡🌀.id_ntity. 🍭✨.md",
+    8, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Languages\🔵PowerShell\Get-Help $PowerShell -Full.mdl",
+    9, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\🌛;;om3ga;;🌜.md",
+    0, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\PR!MA\d1ar!o\…things to remember 💭.md",
+    11, "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\BiomeOS\Jiggatron\Jiggatron.md"
+)
+
+OnMessage(0x24, WM_GETMINMAXINFO)
+
+; ==========================
+; HOTKEYS
+; ==========================
+
+!Space::
+{
+    global PaletteGui
+
+    if IsObject(PaletteGui)
+    {
+        try {
+            PaletteGui.Destroy()
+            PaletteGui := ""
+            return
+        }
+    }
+
+    ShowOmniPalette()
+}
+
+Esc::
+{
+    if IsObject(PaletteGui)
+        PaletteGui.Hide()
+}
+
+^!l::AppendToLastNote()
+^+!l::PrependToLastNote()
+^+!c::AppendCode()
+^+#c::PrependCode()
+
+; ==========================
+; HELPER: GET SELECTED TEXT
+; ==========================
+
+GetSelectedText(restoreGui := true)
+{
+    global PaletteGui
+
+    ; Wait for physical modifier keys to release so ^c isn't corrupted
+    KeyWait("Ctrl")
+    KeyWait("Alt")
+    KeyWait("Shift")
+    KeyWait("LWin")
+    KeyWait("RWin")
+
+    ; If GUI is active, hide it and give Windows time to return focus to active editor
+    if IsObject(PaletteGui) && PaletteGui.Hwnd
+    {
+        PaletteGui.Hide()
+        Sleep(120) ; Essential buffer for OS focus transition back to Obsidian/Browser
+    }
+
+    try clipSaved := ClipboardAll()
+    catch {
+        if restoreGui && IsObject(PaletteGui)
+            PaletteGui.Show()
+        return ""
+    }
+
+    A_Clipboard := ""
+
+    Send("^c")
+
+    if !ClipWait(0.8)
+    {
+        A_Clipboard := clipSaved
+        if restoreGui && IsObject(PaletteGui)
+            PaletteGui.Show()
+        return ""
+    }
+
+    text := A_Clipboard
+    A_Clipboard := clipSaved
+
+    if restoreGui && IsObject(PaletteGui)
+        PaletteGui.Show()
+
+    return text
+}
+
+GetAppendTarget()
+{
+    global LastNotePath
+    global TargetFile
+
+    sel := GetSelected()
+    if (sel != "")
+        return sel
+
+    if (LastNotePath != "")
+        return LastNotePath
+
+    return TargetFile
+}
+
+; ==========================
+; CENTRAL WRITE ENGINE
+; ==========================
+
+WriteToNote(path, text, mode := "append", signalType := "note_append") {
+    global LastNotePath
+
+    if (path = "")
+        return MsgBox("Target path is empty.")
+
+    if (text = "")
+        return MsgBox("No text selected to write.")
+
+    try {
+        if (mode = "append") {
+            f := FileOpen(path, "a", "UTF-8")
+            f.Write("`r`n" text "`r`n")
+            f.Close()
+        } else if (mode = "prepend") {
+            oldContent := FileExist(path) ? FileRead(path, "UTF-8") : ""
+            f := FileOpen(path, "w", "UTF-8")
+            f.Write(text "`r`n" oldContent)
+            f.Close()
+        }
+    } catch as Err {
+        return MsgBox("File write failed: " Err.Message)
+    }
+
+    ; Update state across script
+    LastNotePath := path
+    AddRecent(path)
+    SendBiomeSignal(signalType, path, text)
+
+    ; Ping Obsidian to trigger UI refresh if open
+    RefreshObsidianIfOpen(path)
+
+    TrayTip("OmniPalette", (mode = "append" ? "Appended to " : "Prepended to ") . path, 1)
+}
+
+RefreshObsidianIfOpen(path) {
+    if !WinExist("ahk_exe Obsidian.exe")
+        return
+
+    hwnd := WinExist("ahk_exe Obsidian.exe")
+    PostMessage(0x000F, 0, 0, , hwnd) ; WM_PAINT ping forces Electron refresh
+}
+
+; ==========================
+; ACTIONS & ROUTING
+; ==========================
+
+AppendSelection() {
+    path := GetAppendTarget()
+    text := GetSelectedText(true)
+    if (path != "" && text != "")
+        WriteToNote(path, text, "append", "note_append")
+}
+
+PrependSelection() {
+    path := GetAppendTarget()
+    text := GetSelectedText(true)
+    if (path != "" && text != "")
+        WriteToNote(path, text, "prepend", "note_prepend")
+}
+
+AppendToLastNote(targetPath := "") {
+    global LastNotePath
+    path := targetPath != "" ? targetPath : LastNotePath
+    text := GetSelectedText(false)
+    if (path != "" && text != "")
+        WriteToNote(path, text, "append", "note_append")
+}
+
+PrependToLastNote(targetPath := "") {
+    global LastNotePath
+    path := targetPath != "" ? targetPath : LastNotePath
+    text := GetSelectedText(false)
+    if (path != "" && text != "")
+        WriteToNote(path, text, "prepend", "note_prepend")
+}
+
+AppendCode() {
+    global TargetFile
+    text := GetSelectedText(false)
+    if (TargetFile != "" && text != "")
+        WriteToNote(TargetFile, text, "append", "code_append")
+}
+
+PrependCode() {
+    global TargetFile
+    text := GetSelectedText(false)
+    if (TargetFile != "" && text != "")
+        WriteToNote(TargetFile, text, "prepend", "code_prepend")
+}
+
+; ==========================
+; SPEED DIAL
+; ==========================
+
+SpeedDial(n)
+{
+    global SpeedDials
+
+    path := SpeedDials[n]
+
+    if (path = "")
+        return MsgBox("Speed Dial " n " isn't assigned yet.")
+
+    AppendToLastNote(path)
+}
+
+^#1::SpeedDial(1)
+^#2::SpeedDial(2)
+^#3::SpeedDial(3)
+^#4::SpeedDial(4)
+^#5::SpeedDial(5)
+^#6::SpeedDial(6)
+^#7::SpeedDial(7)
+^#8::SpeedDial(8)
+^#9::SpeedDial(9)
+^#0::SpeedDial(0)
+^#NumPad1::SpeedDial(11)
+
+; ==========================
+; SHOW GUI
+; ==========================
+
+ShowOmniPalette()
+{
+    global Notes
+    global PaletteGui
+    global SearchBox
+    global NoteList
+    global Buttons
+
+    Notes := LoadNotes()
+
+    if IsObject(PaletteGui)
+        PaletteGui.Destroy()
+
+    PaletteGui := Gui("+AlwaysOnTop +ToolWindow +Resize")
+    PaletteGui.BackColor := "202020"
+    PaletteGui.OnEvent("Size", PaletteResize)
+
+    WinSetTransparent(210, PaletteGui.Hwnd)
+
+    DragBar := PaletteGui.Add("Text", "x0 y0 w620 h0 0x4 cWhite", "  OmniPalette")
+    DragBar.OnEvent("Click", DragWindow)
+
+    ; SEARCH BOX
+    SearchBox := PaletteGui.Add("Edit", "x10 y30 w360 h30", "")
+    SearchBox.OnEvent("Change", RefreshList)
+
+    ; TABS
+    PaletteGui.Add("Button", "x10 y70 w80", "Search")
+        .OnEvent("Click", (*) => SwitchTab("Search"))
+
+    PaletteGui.Add("Button", "x95 y70 w80", "Recent")
+        .OnEvent("Click", (*) => SwitchTab("Recent"))
+
+    PaletteGui.Add("Button", "x180 y70 w80", "Favorites")
+        .OnEvent("Click", (*) => SwitchTab("Favorites"))
+
+    ; LISTVIEW
+    NoteList := PaletteGui.Add("ListView", "x10 y110 w600 h250", ["Name","Folder"])
+    NoteList.SetFont("s8","Segoe UI")
+    NoteList.ModifyCol(1,200)
+    NoteList.ModifyCol(2,600)
+
+    NoteList.OnEvent("DoubleClick", (*) => OpenSelected())
+
+    ; ACTION BUTTONS
+    Buttons["Open"] := PaletteGui.Add("Button", "x10 y370 w70", "Open")
+    Buttons["Open"].OnEvent("Click", (*) => OpenSelected())
+
+    Buttons["Append"] := PaletteGui.Add("Button", "x90 y370 w70", "Append")
+    Buttons["Append"].OnEvent("Click", (*) => AppendSelection())
+
+    Buttons["Prepend"] := PaletteGui.Add("Button", "x170 y370 w70", "Prepend")
+    Buttons["Prepend"].OnEvent("Click", (*) => PrependSelection())
+
+    Buttons["Create"] := PaletteGui.Add("Button", "x250 y370 w70", "Create")
+    Buttons["Create"].OnEvent("Click", (*) => CreateNote())
+
+    Buttons["Favorite"] := PaletteGui.Add("Button", "x330 y370 w70", "Favorite")
+    Buttons["Favorite"].OnEvent("Click", (*) => ToggleFavorite())
+
+    PaletteGui.Show("w620 h430")
+    RefreshList()
+}
+
+; ==========================
+; DRAG + RESIZE
+; ==========================
+
+DragWindow(ctrl,*)
+{
+    PostMessage(0xA1, 2, , , ctrl.Gui.Hwnd)
+}
+
+PaletteResize(gui, MinMax, Width, Height)
+{
+    global SearchBox
+    global NoteList
+    global Buttons
+
+    SearchBox.Move(10, 30, Width-20)
+
+    listHeight := Max(120, Height-180)
+    NoteList.Move(10, 110, Width-20, listHeight)
+
+    Buttons["Open"].Move(10, Height-50)
+    Buttons["Append"].Move(90, Height-50)
+    Buttons["Prepend"].Move(170, Height-50)
+    Buttons["Create"].Move(250, Height-50)
+    Buttons["Favorite"].Move(330, Height-50)
+}
+
+WM_GETMINMAXINFO(wParam, lParam, *)
+{
+    NumPut("Int",620, lParam+24)
+    NumPut("Int",430, lParam+28)
+}
+
+; ==========================
+; TABS + LIST
+; ==========================
+
+SwitchTab(tab)
+{
+    global CurrentTab
+    CurrentTab := tab
+    RefreshList()
+}
+
+RefreshList(*)
+{
+    global DisplayedNotes
+    global Notes
+    global CurrentTab
+    global SearchBox
+    global NoteList
+
+    DisplayedNotes := []
+
+    if CurrentTab = "Favorites"
+    {
+        DisplayedNotes := LoadFavorites()
+    }
+    else if CurrentTab = "Recent"
+    {
+        DisplayedNotes := LoadRecent()
+    }
+    else
+    {
+        search := StrLower(Trim(SearchBox.Value))
+
+        for note in Notes
+        {
+            if (search = "")
+            {
+                DisplayedNotes.Push(note)
+                continue
+            }
+
+            if (InStr(StrLower(note.Name), search)
+             || InStr(StrLower(note.Path), search))
+            {
+                DisplayedNotes.Push(note)
+            }
+        }
+    }
+
+    NoteList.Delete()
+
+    for note in DisplayedNotes
+    {
+        SplitPath(note.Path, , &dir)
+        NoteList.Add("", note.Name, dir)
+    }
+}
+
+; ==========================
+; NOTE MODEL + LOAD
+; ==========================
+
+MakeNote(path)
+{
+    if !FileExist(path)
+    {
+        SplitPath(path, &name, &folder, &ext, &nameNoExt)
+        return {
+            Name:      name,
+            Folder:    folder,
+            Path:      path,
+            Extension: ext,
+            Created:   "",
+            Modified:  ""
+        }
+    }
+
+    SplitPath(path, &name, &folder, &ext, &nameNoExt)
+
+    return {
+        Name:      name,
+        Folder:    folder,
+        Path:      path,
+        Extension: ext,
+        Created:   FileGetTime(path,"C"),
+        Modified:  FileGetTime(path,"M")
+    }
+}
+
+NormalizeNotes(arr)
+{
+    out := []
+
+    for _, note in arr
+    {
+        if HasProp(note, "Path") || (Type(note) = "Map" && note.Has("Path"))
+        {
+            out.Push(MakeNote(note["Path"]))
+            continue
+        }
+
+        if Type(note) = "String"
+        {
+            out.Push(MakeNote(note))
+            continue
+        }
+
+        if HasProp(note, "Name") && HasProp(note, "Folder")
+        {
+            out.Push(note)
+            continue
+        }
+    }
+
+    return out
+}
+
+LoadNotes()
+{
+    global VaultRoot
+
+    files := []
+
+    Loop Files VaultRoot "\*.md", "R"
+    {
+        files.Push(MakeNote(A_LoopFileFullPath))
+    }
+
+    return files
+}
+
+; ==========================
+; FAVORITES / RECENT
+; ==========================
+
+LoadRecent()
+{
+    global RecentFile
+
+    if !FileExist(RecentFile)
+        return []
+
+    return NormalizeNotes(
+        JSON.parse(FileRead(RecentFile))
+    )
+}
+
+AddRecent(path)
+{
+    global RecentFile
+
+    if (path = "" || !FileExist(path))
+        return
+
+    arr := []
+
+    if FileExist(RecentFile)
+        arr := JSON.parse(FileRead(RecentFile))
+
+    for i, note in arr
+    {
+        if note["Path"] = path
+        {
+            arr.RemoveAt(i)
+            break
+        }
+    }
+
+    arr.InsertAt(1, MakeNote(path))
+
+    while arr.Length > 20
+        arr.Pop()
+
+    if FileExist(RecentFile)
+        FileDelete(RecentFile)
+
+    FileAppend(JSON.stringify(arr), RecentFile, "UTF-8")
+}
+
+LoadFavorites()
+{
+    global FavoritesFile
+
+    if !FileExist(FavoritesFile)
+        return []
+
+    return NormalizeNotes(
+        JSON.parse(FileRead(FavoritesFile))
+    )
+}
+
+ToggleFavorite()
+{
+    global FavoritesFile
+    global DisplayedNotes
+    global NoteList
+
+    row := NoteList.GetNext()
+    if !row
+        return
+
+    note := DisplayedNotes[row]
+    path := note.Path
+    if (path = "")
+        return
+
+    favs := []
+    if FileExist(FavoritesFile)
+        favs := JSON.parse(FileRead(FavoritesFile))
+
+    for i, f in favs
+    {
+        if f["Path"] = path
+        {
+            favs.RemoveAt(i)
+            goto SaveFavs
+        }
+    }
+
+    favs.Push(MakeNote(path))
+
+SaveFavs:
+    if FileExist(FavoritesFile)
+        FileDelete(FavoritesFile)
+
+    FileAppend(JSON.stringify(favs), FavoritesFile, "UTF-8")
+}
+
+GetSelected()
+{
+    global DisplayedNotes
+    global NoteList
+
+    row := NoteList.GetNext()
+    if !row
+        return ""
+
+    return DisplayedNotes[row].Path
+}
+
+;---------------------------
+; SEND SIGNAL TO BIOME
+;---------------------------
+
+SendBiomeSignal(eventType, path, selectedText := "")
+{
+    try {
+        req := ComObject("WinHttp.WinHttpRequest.5.1")
+
+        payload := Format(
+        '{{"event_type":"{1}","path_or_node_id":"{2}","selected_text":"{3}"}}',
+        eventType,
+        StrReplace(path,'"','\"'),
+        StrReplace(SubStr(selectedText,1,300),'"','\"')
+        )
+
+        req.Open("POST", "http://127.0.0.1:8000/context/signal", false)
+        req.SetRequestHeader("Content-Type", "application/json")
+        req.Send(payload)
+    }
+}
+
+; ==========================
+; ACTIONS
+; ==========================
+
+OpenSelected()
+{
+    global LastNotePath
+
+    path := GetSelected()
+    if (path = "")
+        return
+
+    Run("notepad.exe " path)
+    LastNotePath := path
+    AddRecent(path)
+    SendBiomeSignal("note_open", path)
+}
+
+CreateNote()
+{
+    global VaultRoot
+    global DisplayedNotes
+    global NoteList
+
+    result := InputBox("Name:", "Create Note")
+    if result.Result != "OK"
+        return
+
+    name := result.Value
+
+    row := NoteList.GetNext()
+    folder := VaultRoot
+
+    if row
+    {
+        selected := DisplayedNotes[row]
+        folder := selected.Folder
+    }
+
+    path := folder "\" name ".md"
+
+    FileAppend("# " name "`n`n", path)
+    AddRecent(path)
+    SendBiomeSignal("note_create", path)
+}
+
+--- STACKED: AnywhereCommands.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; if FL updates you'll have to update this
+
+Locations := Map(
+    "𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃", 		"H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃",
+    "projects", 	"H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\BiomeOS",
+    "img",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\img",
+    "bio", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator",
+    "biome",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\BiomeCore",
+    "chrono",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Chronolog",
+    "stream",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Omnistream",
+    "oll", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Ollama",
+    "know",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\KnowledgeOS",
+    "cog", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Cognisphere",
+    "glyph",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Glyph Engine",
+    "lab", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\ThoughtLab",
+    "reflect", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\ReflectionGPT",
+    "hover", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\HoverExplainer",
+    "jig", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Jiggatron File Explorer",
+    "omni", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Omnistream\Omnitotem",
+    "plasma", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets\Plasma-Sprite",
+    "widgets", 		"C:\Users\brigi\Documents\GitHub\Biome Simulator\Widgets",
+    "scripts", 		"C:\Users\brigi\Documents\Jason\Scripts",
+    "somecode", 	"H:\Jason's Files\Some !@#% Code",
+    "command", 		"C:\Users\brigi\Documents\Jason\Command Archives\PowerShell-Console",
+    "history", 		"C:\Tools\DiffWatcher\History",
+    "stack",		"C:\Users\brigi\Documents\Jason\Scripts\Projects\Stack",
+    "new", 		"C:\Users\brigi\Desktop\New Folder",
+    "tools", 		"C:\Tools",
+
+    "jasons", 		"H:\Jason's Files",
+    "gloss",		"H:\Jason's Files\γλώσσα",
+    "soft", 		"H:\Software",
+    "libros", 		"H:\Audiolibros",
+    "pdf", 		"H:\ΠΔΦ",
+    "clip",		"C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Clips",
+    "raw",		"C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Raw",
+    "blooop", 		"C:\Users\brigi\Pictures\_ΔЖДЭΣΨΦΞŦͶΠφħþµØęŋƋƍƏƔƕƈƹƼȢȶȹɚɞɸ\Yupdatum\blooop",
+    "screen",		"C:\Users\brigi\Pictures\Screenshots",
+    "live",		"C:\Users\brigi\Videos\Live Wallpapers",
+    "raiw",		"C:\Users\brigi\Documents\RainWallpaper\Themes",
+    "rain", 		"H:\Rainmeter",
+    "skin", 		"C:\Users\brigi\Documents\Rainmeter\Skins",
+    "ui", 		"C:\Users\brigi\Documents\UI Customization",
+    "icon", 		"C:\Users\brigi\Documents\UI Customization\Icons\;;Icons;;",
+    "cursor", 		"C:\Users\brigi\AppData\Local\Microsoft\Windows\Cursors",
+
+    "qoop", 		"C:\Users\brigi\Desktop\q[ɛɛ...ɜɜ]p",
+    "music", 		"C:\Users\brigi\Music\μюζικ",
+    "omega", 		"H:\_ⱺᴍꬲԍҩ",
+    "great", 		"H:\ΞThe Great UpgradeΞ",
+    "time",		"C:\Users\brigi\Documents\GitHub\Biome Simulator\TimeController",
+    "vst", 		"C:\Program Files (x86)\VstPlugins",
+    "v2", 		"C:\Program Files\Common Files\VST2",
+    "v3", 		"C:\Program Files\Common Files\VST3",
+    "fl", 		"C:\Program Files (x86)\Image-Line\FL Studio 2025",
+    "fp", 		"C:\Users\brigi\Documents\Image-Line\Data\FL Studio\Projects",
+    "gross", 		"C:\Users\brigi\Documents\Image-Line\Data\FL Studio\Presets\Plugin presets\Effects\Fruity Wrapper - IL Gross Beat",
+    "massive", 		"C:\Program Files (x86)\Common Files\Native Instruments\Massive\Sounds",
+    "sytrus",		"C:\Program Files (x86)\Image-Line\FL Studio 2025\Data\Patches\Plugin presets\Generators\Sytrus",
+    "serum", 		"C:\Users\brigi\Documents\Xfer\Serum Presets",
+    "vital", 		"C:\Users\brigi\Documents\Vital\User",
+
+    "C", 		"C:\",
+    "H", 		"H:\",
+    "thispc", 		"This PC",
+    "brigi", 		"C:\Users\brigi",
+    "desk", 		"C:\Users\brigi\Desktop",
+    "doc", 		"C:\Users\brigi\Documents",
+    "down", 		"C:\Users\brigi\Downloads",
+    "xzxz", 		"\\ENGINIO\Users\brigi\xzxz",
+    "jason", 		"C:\Users\brigi\Documents\Jason",
+    "word", 		"C:\Users\brigi\Documents\Jason\Word Documents",
+    "pc", 		"C:\Users\brigi\Documents\Jason\PC Stuff",
+    "icloud", 		"C:\Users\brigi\iCloudDrive\Downloads",
+    "iphoto", 		"C:\Users\brigi\Pictures\iCloud Photos\Photos",
+    "myapps", 		"C:\Users\brigi\Documents\My Apps",
+    "appdata", 		"\\ENGINIO\Users\brigi\AppData",
+    "programdata", 	"C:\ProgramData",
+    "programfiles", 	"C:\Program Files",
+    "programfiles86", 	"C:\Program Files (x86)",
+    "recent", 		"C:\Users\brigi\AppData\Roaming\Microsoft\Windows\Recent",
+    "startup", 		"C:\Users\brigi\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup",
+    "taskbar", 		"C:\Users\brigi\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar",
+    "pinned",		"C:\Users\brigi\AppData\Roaming\OpenShell\Pinned",
+    "font", 		"C:\Users\brigi\AppData\Local\Microsoft\Windows\Fonts",
+)
+
+; Jump Function
+
+Jump(name) {
+    global Locations
+    if !Locations.Has(name) {
+        MsgBox("Unknown location: " name)
+        return
+    }
+
+    path := Locations[name]
+
+    ; Ensure substring matching is enabled so it catches "Emergency File Browser - C:\..."
+    DetectHiddenWindows(true)
+    
+    ; Look for ANY window containing your emergency browser title
+    if WinExist("Emergency File Browser") {
+        WinActivate("Emergency File Browser")
+        ToolTip("Jump caught Emergency Browser for: " . name)
+        SetTimer(() => ToolTip(), -2000)
+        return
+    }
+
+    ; Fallback to standard Explorer COM windows if explorer is responsive
+    try {
+        for window in ComObject("Shell.Application").Windows {
+            try {
+                if InStr(window.FullName, "explorer.exe") {
+                    window.Visible := true
+                    window.Navigate(path)
+                    WinActivate("ahk_id " window.HWND)
+                    return
+                }
+            }
+        }
+    } catch {
+        ; COM object hung, skip to fresh launch
+    }
+
+    ; Final Fallback
+    Run('explorer.exe "' path '"')
+}
+
+; Biome Source Code
+
+^#!1::Jump("scripts")
+^#!2::Jump("widgets")
+^#!3::Jump("projects")
+^#!4::Jump("bio")
+^#!5::Jump("biome")
+^#!6::Jump("know")
+^#!7::Jump("plasma")
+^#!8::Jump("hover")
+^#!9::Jump("reflect")
+^#!0::Jump("oll")
+
+; Workspace
+
+^+#1::Jump("𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃")
+^+#2::Jump("somecode")
+^+#3::Jump("command")
+^+#4::Jump("history")
+^+#5::Jump("stack")
+^+#6::Jump("new")
+^+#7::Jump("tools")
+^+#8::Jump("jasons")
+^+#9::Jump("gloss")
+^+#0::Jump("libros")
+
+; System
+
+^+!1::Jump("C")
+^+!2::Jump("H")
+^+!3::Jump("programfiles")
+^+!4::Jump("programfiles86")
+^+!5::Jump("programdata")
+^+!6::Jump("appdata")
+^+!7::Jump("myapps")
+^+!8::Jump("taskbar")
+^+!9::Jump("recent")
+^+!0::Jump("startup")
+
+; Libraries
+
+#!0::Jump("xzxz")
+#!1::Jump("desk")
+#!2::Jump("doc")
+#!3::Jump("down")
+#!4::Jump("thispc")
+#!5::Jump("brigi")
+#!6::Jump("jason")
+#!7::Jump("word")
+#!8::Jump("pc")
+
+; Media
+
+^!1::Jump("icloud")
+^!2::Jump("iphoto")
+^!3::Jump("blooop")
+^!4::Jump("soft")
+^!5::Jump("pdf")
+^!6::Jump("libros")
+^!7::Jump("font")
+^!8::Jump("ui")
+^!9::Jump("icon")
+^!0::Jump("cursor")
+
+
+; Music — typed @ commands
+
+:*:@music::{
+    Jump("music")
+}
+
+:*:@omega::{
+    Jump("omega")
+}
+
+:*:@great::{
+    Jump("great")
+}
+
+:*:@qoop::{
+    Jump("qoop")
+}
+
+:*:@time::{
+    Jump("time")
+}
+
+:*:@vst::{
+    Jump("vst")
+}
+
+:*:@v2::{
+    Jump("v2")
+}
+
+:*:@v3::{
+    Jump("v3")
+}
+
+:*:@fl::{
+    Jump("fl")
+}
+
+:*:@fp::{
+    Jump("fp")
+}
+
+:*:@gross::{
+    Jump("gross")
+}
+
+:*:@massive::{
+    Jump("massive")
+}
+
+:*:@sytrus::{
+    Jump("sytrus")
+}
+
+:*:@serum::{
+    Jump("serum")
+}
+
+:*:@vital::{
+    Jump("vital")
+}
+
+:*:@screen::{
+    Jump("screen")
+}
+
+:*:@live::{
+    Jump("live")
+}
+
+:*:@raiw::{
+    Jump("raiw")
+}
+
+:*:@rain::{
+    Jump("rain")
+}
+
+:*:@skin::{
+    Jump("skin")
+}
+
+:*:@clip::{
+    Jump("clip")
+}
+
+:*:@raw::{
+    Jump("raw")
+}
+
+:*:@profile::{
+Run("notepad.exe C:\Users\brigi\Documents\PowerShell\profile.ps1")
+}
+
+--- STACKED: ToDoPopup.ahk ---
+﻿#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; =========================================================================
+; 1. PATH CONFIGURATION & GLOBAL STATE
+; =========================================================================
+global RawPath1 := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\🔱👁‍🗨\🔱👁‍🗨.md"
+global RawPath2 := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\♟Åcâdэмΐä💡\💿_Ċøðΐηg_💎\Scratchbox\Some @%$! Code\Some @%$! Code.md"
+global RawPath3 := "H:\Jason's Files\!NTY1T10XYZ\𐌰𐌹𐍂𐌿𐌽𐍄𐌹𐌲𐌹𐍃\øмegå_🌓\Ambitia\Projects\For Agents.md"
+
+global FilePath1 := ResolvePath(RawPath1)
+global FilePath2 := ResolvePath(RawPath2)
+global FilePath3 := ResolvePath(RawPath3)
+
+global ActiveFilePath := FilePath1
+global MainGui := ""
+global TabCtrl := ""
+global TV := ""
+global TextEditor := ""
+global SearchInput := ""
+global ReplaceInput := ""
+global FullDocText := ""
+global IsGuiVisible := false
+global IsLoading := false
+global LastKnownModTime := 0
+global LastKnownCaretPos := 0
+
+; Dynamic Fold Memory Bank (HeaderTitle -> FullContentBlock)
+global FoldedSections := Map()
+
+; =========================================================================
+; 2. CORE HELPER FUNCTIONS
+; =========================================================================
+
+ResolvePath(PathStr) {
+    if FileExist(PathStr)
+        return PathStr
+
+    cleanPath := RegExReplace(PathStr, "[\x{200B}-\x{200D}\x{FE0F}]", "")
+    if FileExist(cleanPath)
+        return cleanPath
+
+    SplitPath(cleanPath, &fileName, &fileDir)
+    if DirExist(fileDir) {
+        Loop Files, fileDir . "\*.md" {
+            return A_LoopFilePath
+        }
+    }
+    return PathStr
+}
+
+OpenOrSwitchMode(ModeName) {
+    global IsGuiVisible
+    if !IsGuiVisible {
+        ShowGUI(ModeName)
+    } else {
+        LoadFileToEditor(ModeName)
+    }
+}
+
+DismissGUI() {
+    global MainGui, IsGuiVisible
+    if IsGuiVisible {
+        SaveCurrentCursorPosition()
+        SaveCurrentDocument(false)
+        MainGui.Hide()
+        IsGuiVisible := false
+    }
+}
+
+FocusSafeActivate(WinTarget) {
+    if !WinExist(WinTarget)
+        return
+
+    hwnd := WinGetID(WinTarget)
+    minMax := WinGetMinMax(hwnd)
+
+    if (minMax == -1)
+        WinRestore(hwnd)
+
+    WinSetAlwaysOnTop(true, hwnd)
+    WinActivate(hwnd)
+    Sleep(10)
+    WinSetAlwaysOnTop(false, hwnd)
+}
+
+; =========================================================================
+; 3. ACCURATE TELEPORTATION & SEARCH ENGINE
+; =========================================================================
+
+JumpToTextInEditor(targetStr, setFocusToEditor := false) {
+    global TextEditor
+    if !IsObject(TextEditor) || targetStr == ""
+        return false
+
+    fullText := TextEditor.Value
+    if (fullText == "")
+        return false
+
+    ; Clean invisible UTF characters from target comparison
+    cleanTarget := RegExReplace(targetStr, "[\x{200B}-\x{200D}\x{FE0F}]", "")
+    
+    pos := 0
+    matchLen := StrLen(targetStr)
+
+    ; 1. Direct search
+    pos := InStr(fullText, targetStr)
+    
+    ; 2. Cleaned fallback search
+    if !pos {
+        cleanDoc := RegExReplace(fullText, "[\x{200B}-\x{200D}\x{FE0F}]", "")
+        pos := InStr(cleanDoc, cleanTarget)
+    }
+
+    ; 3. Header line RegEx matching fallback
+    if !pos {
+        escapedTarget := RegExReplace(cleanTarget, "([\\.*?+^{}()\[\]|$^])", "\$1")
+        if RegExMatch(fullText, "i)m)^#+\s+.*?" . escapedTarget, &m) {
+            pos := m.Pos(0)
+            matchLen := m.Len(0)
+        }
+    }
+
+    if !pos
+        return false
+
+    ; Convert Character Index to Win32 EM_SETSEL Byte Offset
+    subText := SubStr(fullText, 1, pos - 1)
+    
+    ; Account for CRLF (\r\n) line breaks in Edit Control
+    crlfCount := 0
+    StrReplace(subText, "`r`n", "`r`n", &crlfCount)
+    
+    startPos := (pos - 1) - crlfCount
+    endPos := startPos + matchLen
+
+    if setFocusToEditor
+        TextEditor.Focus()
+
+    ; EM_SETSEL (0x00B1) & EM_SCROLLCARET (0x00B7)
+    SendMessage(0x00B1, startPos, endPos, TextEditor)
+    SendMessage(0x00B7, 0, 0, TextEditor)
+    return true
+}
+
+; =========================================================================
+; 4. IN-EDITOR NON-DESTRUCTIVE FOLDING ENGINE
+; =========================================================================
+
+ToggleHeaderFoldAtCursor() {
+    global TextEditor, FoldedSections
+    if !IsObject(TextEditor)
+        return
+
+    fullText := TextEditor.Value
+    
+    ; Get caret position
+    buf := Buffer(8, 0)
+    SendMessage(0x00B0, buf.Ptr, buf.Ptr + 4, TextEditor)
+    caretPos := NumGet(buf, 0, "UInt") + 1
+
+    lines := StrSplit(fullText, "`n", "`r")
+    charAccum := 0
+    targetLineIdx := 0
+
+    For idx, line in lines {
+        charAccum += StrLen(line) + 2
+        if (charAccum >= caretPos) {
+            targetLineIdx := idx
+            break
+        }
+    }
+
+    if (targetLineIdx == 0)
+        return
+
+    ; Find current or preceding header
+    headerLineIdx := 0
+    Loop targetLineIdx {
+        idx := targetLineIdx - A_Index + 1
+        if RegExMatch(lines[idx], "^(#+)\s+(.*)", &m) {
+            headerLineIdx := idx
+            headerLevel := StrLen(m[1])
+            headerTitle := m[2]
+            break
+        }
+    }
+
+    if (headerLineIdx == 0) {
+        ToolTip("⚠️ No Header found above cursor!")
+        SetTimer(() => ToolTip(), -1200)
+        return
+    }
+
+    ; Check if header is currently folded
+    if FoldedSections.Has(headerTitle) {
+        ; --- UNFOLD PROCESS ---
+        restoredContent := FoldedSections[headerTitle]
+        FoldedSections.Delete(headerTitle)
+
+        ; Re-insert content below header
+        newLines := []
+        For idx, line in lines {
+            newLines.Push(line)
+            if (idx == headerLineIdx) {
+                newLines.Push(restoredContent)
+            }
+        }
+        
+        rebuiltText := ""
+        For line in newLines {
+            rebuiltText .= (A_Index == 1 ? "" : "`r`n") . line
+        }
+        
+        TextEditor.Value := rebuiltText
+        ToolTip("📂 Unfolded: " . headerTitle)
+        SetTimer(() => ToolTip(), -1000)
+    } else {
+        ; --- FOLD PROCESS ---
+        foldBlockLines := []
+        endLineIdx := lines.Length
+
+        Loop lines.Length - headerLineIdx {
+            idx := headerLineIdx + A_Index
+            line := lines[idx]
+            
+            if RegExMatch(line, "^(#+)\s+", &m) {
+                if (StrLen(m[1]) <= headerLevel) {
+                    endLineIdx := idx - 1
+                    break
+                }
+            }
+        }
+
+        if (endLineIdx <= headerLineIdx) {
+            ToolTip("⚠️ Nothing to fold under this header!")
+            SetTimer(() => ToolTip(), -1200)
+            return
+        }
+
+        ; Extract body lines to memory
+        blockStr := ""
+        Loop endLineIdx - headerLineIdx {
+            idx := headerLineIdx + A_Index
+            blockStr .= (A_Index == 1 ? "" : "`r`n") . lines[idx]
+        }
+
+        FoldedSections[headerTitle] := blockStr
+
+        ; Rebuild document with folded block removed
+        newLines := []
+        For idx, line in lines {
+            if (idx <= headerLineIdx || idx > endLineIdx) {
+                newLines.Push(line)
+            }
+        }
+
+        rebuiltText := ""
+        For line in newLines {
+            rebuiltText .= (A_Index == 1 ? "" : "`r`n") . line
+        }
+
+        TextEditor.Value := rebuiltText
+        ToolTip("📁 Folded: " . headerTitle)
+        SetTimer(() => ToolTip(), -1000)
+    }
+}
+
+; Navigating between headers in Editor
+JumpToHeaderInEditor(Direction := "Next") {
+    global TextEditor
+    if !IsObject(TextEditor)
+        return
+
+    buf := Buffer(8, 0)
+    SendMessage(0x00B0, buf.Ptr, buf.Ptr + 4, TextEditor)
+    caretPos := NumGet(buf, 0, "UInt") + 1
+
+    fullText := TextEditor.Value
+    lines := StrSplit(fullText, "`n", "`r")
+    
+    charAccum := 0
+    currentLineIdx := 1
+    For idx, line in lines {
+        charAccum += StrLen(line) + 2
+        if (charAccum >= caretPos) {
+            currentLineIdx := idx
+            break
+        }
+    }
+
+    targetLine := 0
+    if (Direction == "Next") {
+        Loop lines.Length - currentLineIdx {
+            idx := currentLineIdx + A_Index
+            if RegExMatch(lines[idx], "^#+\s+") {
+                targetLine := idx
+                break
+            }
+        }
+    } else {
+        Loop currentLineIdx - 1 {
+            idx := currentLineIdx - A_Index
+            if RegExMatch(lines[idx], "^#+\s+") {
+                targetLine := idx
+                break
+            }
+        }
+    }
+
+    if (targetLine > 0) {
+        JumpToTextInEditor(lines[targetLine], true)
+    }
+}
+
+TV_SetAllExpand(Expand := true) {
+    global TV
+    if !IsObject(TV)
+        return
+    TV.Opt("-Redraw")
+    ItemID := TV.GetNext(0, "Full")
+    while ItemID {
+        if (ItemID != 1) {
+            if Expand
+                TV.Modify(ItemID, "+Expand")
+            else
+                TV.Modify(ItemID, "-Expand")
+        }
+        ItemID := TV.GetNext(ItemID, "Full")
+    }
+    TV.Opt("+Redraw")
+}
+
+TV_ToggleActiveNode(Expand := true) {
+    global TV
+    if !IsObject(TV)
+        return
+    selectedID := TV.GetSelection()
+    if (selectedID && selectedID != 1) {
+        if Expand
+            TV.Modify(selectedID, "+Expand")
+        else
+            TV.Modify(selectedID, "-Expand")
+    }
+}
+
+BuildGUI()
+
+; =========================================================================
+; 5. HOTKEYS
+; =========================================================================
+
+<^<!j::
+{
+    if IsGuiVisible
+        DismissGUI()
+    else
+        OpenOrSwitchMode("NewBullet")
+}
+
+<^<+<!j:: OpenOrSwitchMode("ViewOnly")
+<^<+<#j:: OpenOrSwitchMode("RestoreCursor")
+^#Insert:: Reload()
+
+#1:: FocusSafeActivate("ahk_exe obsidian.exe")
+#2:: FocusSafeActivate("ahk_exe explorer.exe")
+#3:: FocusSafeActivate("ahk_exe notepad.exe")
+
+; =========================================================================
+; 6. GUI BUILDER & EVENT HANDLERS
+; =========================================================================
+
+#HotIf (IsObject(MainGui) && MainGui.Hwnd && WinActive("ahk_id " . MainGui.Hwnd))
+
+Esc:: DismissGUI()
+
+; Navigation & In-Editor Folding
+^Up:: JumpToHeaderInEditor("Prev")
+^Down:: JumpToHeaderInEditor("Next")
+^l:: ToggleHeaderFoldAtCursor()            ; Ctrl+L: Fold/Unfold Current Section
+
+; TreeView Folding
+^+!Up:: TV_SetAllExpand(false)
+^+!Down:: TV_SetAllExpand(true)
+^+Up:: TV_ToggleActiveNode(false)
+^+Down:: TV_ToggleActiveNode(true)
+
+!n::
+{
+    global TextEditor
+    if IsObject(TextEditor)
+        ControlSend("- ", TextEditor)
+}
+
+^f::
+{
+    global SearchInput
+    if IsObject(SearchInput) {
+        SearchInput.Focus()
+        Send("^a")
+    }
+}
+
+^h::
+{
+    global ReplaceInput
+    if IsObject(ReplaceInput) {
+        ReplaceInput.Focus()
+        Send("^a")
+    }
+}
+
+^s:: SaveCurrentDocument(true)
+
+#HotIf
+
+BuildGUI() {
+    global MainGui, TabCtrl, TV, TextEditor, SearchInput, ReplaceInput
+    
+    MainGui := Gui("+AlwaysOnTop +ToolWindow +Resize", "🌊 Vector Aqua Vault")
+    MainGui.BackColor := "0x0a1e3f"
+    
+    MainGui.SetFont("s9 Bold c0x00d2ff", "Segoe UI Emoji")
+    MainGui.Add("Text", "x10 y10 w45 h20", "🔍 Find:")
+    
+    MainGui.SetFont("s9 Norm c0x000000", "Segoe UI")
+    SearchInput := MainGui.Add("Edit", "x55 y6 w100 h22 c0x000000")
+    SearchInput.OnEvent("Change", OnSearchChange)
+
+    MainGui.SetFont("s9 Bold c0x00ffcc", "Segoe UI Emoji")
+    MainGui.Add("Text", "x160 y10 w45 h20", "🔄 Swap:")
+    
+    MainGui.SetFont("s9 Norm c0x000000", "Segoe UI")
+    ReplaceInput := MainGui.Add("Edit", "x205 y6 w100 h22 c0x000000")
+
+    BtnReplace := MainGui.Add("Button", "x310 y5 w60 h24", "Swap")
+    BtnReplace.OnEvent("Click", OnReplaceClick)
+
+    BtnColAll := MainGui.Add("Button", "x375 y5 w30 h24", "📁-")
+    BtnColAll.OnEvent("Click", (*) => TV_SetAllExpand(false))
+
+    BtnExpAll := MainGui.Add("Button", "x408 y5 w30 h24", "📂+")
+    BtnExpAll.OnEvent("Click", (*) => TV_SetAllExpand(true))
+
+    BtnColAct := MainGui.Add("Button", "x441 y5 w30 h24", "➖")
+    BtnColAct.OnEvent("Click", (*) => TV_ToggleActiveNode(false))
+
+    BtnExpAct := MainGui.Add("Button", "x474 y5 w30 h24", "➕")
+    BtnExpAct.OnEvent("Click", (*) => TV_ToggleActiveNode(true))
+
+    BtnSave := MainGui.Add("Button", "x510 y5 w100 h24", "💾 Save (Ctrl+S)")
+    BtnSave.OnEvent("Click", (*) => SaveCurrentDocument(true))
+
+    MainGui.SetFont("s9 Bold c0xe0f7fa", "Segoe UI")
+    TabCtrl := MainGui.Add("Tab2", "x10 y34 w740 h500", ["🔱👁‍🗨", "📋 Some @%$! Code", "🎭 For Agents"])
+    TabCtrl.UseTab()
+
+    TV := MainGui.Add("TreeView", "x15 y65 w240 h460 Background0x061830 c0xe0f7fa -Lines")
+
+    MainGui.SetFont("s10 Norm c0xffffff", "Consolas")
+    TextEditor := MainGui.Add("Edit", "x260 y65 w485 h460 Background0x051428 c0xffffff Multi WantTab VScroll HScroll")
+    
+    TextEditor.OnEvent("Change", (*) => QueueAutoSave())
+    TabCtrl.OnEvent("Change", OnTabChange)
+    TV.OnEvent("ItemSelect", OnNodeSelect)
+    TV.OnEvent("DoubleClick", OnNodeDoubleClick)
+
+    SetTimer(CheckExternalFileEdits, 1000)
+}
+
+ShowGUI(Mode := "NewBullet") {
+    global MainGui, IsGuiVisible
+    MainGui.Show("Center w760 h545")
+    IsGuiVisible := true
+    try WinSetTransparent(235, MainGui.Hwnd)
+    LoadFileToEditor(Mode)
+}
+
+OnTabChange(Ctrl, *) {
+    global ActiveFilePath, FilePath1, FilePath2, FilePath3, FoldedSections
+    SaveCurrentDocument(false)
+    FoldedSections.Clear() ; Reset in-memory folds when switching documents
+    
+    switch Ctrl.Value {
+        case 1: ActiveFilePath := FilePath1
+        case 2: ActiveFilePath := FilePath2
+        case 3: ActiveFilePath := FilePath3
+    }
+    LoadFileToEditor("ViewOnly")
+}
+
+LoadFileToEditor(OpenMode := "NewBullet") {
+    global TV, TextEditor, TabCtrl, ActiveFilePath, FullDocText, LastKnownModTime, LastKnownCaretPos, IsLoading
+    
+    if !IsObject(TV) || !IsObject(TextEditor)
+        return
+
+    IsLoading := true
+
+    TV.Opt("-Redraw")
+    TV.Delete()
+    FullDocText := ""
+
+    if !FileExist(ActiveFilePath) {
+        IsLoading := false
+        TV.Opt("+Redraw")
+        TextEditor.Value := "⚠️ File not found at path:`n" . ActiveFilePath
+        return
+    }
+
+    FullDocText := ReadUtf8File(ActiveFilePath)
+    LastKnownModTime := FileGetTime(ActiveFilePath, "M")
+
+    currentTab := IsObject(TabCtrl) ? TabCtrl.Value : 1
+    caretPos := 0
+
+    if (currentTab == 1 && OpenMode == "NewBullet") {
+        FullDocText := "- `r`n" . FullDocText
+        caretPos := 2
+    } 
+    else if (OpenMode == "RestoreCursor") {
+        caretPos := Min(LastKnownCaretPos, StrLen(FullDocText))
+    }
+
+    TextEditor.Value := FullDocText
+
+    RootID := TV.Add("📜 FULL DOCUMENT", 0, "Expand Select")
+    Parents := [0, 0, 0, 0, 0, 0]
+
+    Loop Parse, FullDocText, "`n", "`r" {
+        line := A_LoopField
+        if RegExMatch(line, "^(#+)\s+(.*)", &match) {
+            level := StrLen(match[1])
+            title := match[2]
+
+            parentId := RootID
+            Loop level - 1 {
+                idx := level - A_Index
+                if (Parents[idx] != 0) {
+                    parentId := Parents[idx]
+                    break
+                }
+            }
+
+            CurrentID := TV.Add(title, parentId, "Expand")
+            Parents[level] := CurrentID
+            
+            Loop 6 - level
+                Parents[level + A_Index] := 0
+        }
+    }
+
+    TV.Opt("+Redraw")
+    
+    TextEditor.Focus()
+    SendMessage(0x00B1, caretPos, caretPos, TextEditor)
+    SendMessage(0x00B7, 0, 0, TextEditor)
+
+    IsLoading := false
+}
+
+; Single-click header teleportation
+OnNodeSelect(Control, ItemID) {
+    global TV
+    if !IsObject(TV) || ItemID == 0
+        return
+
+    itemText := TV.GetText(ItemID)
+    if (itemText == "📜 FULL DOCUMENT" || itemText == "")
+        return
+
+    JumpToTextInEditor(itemText, false) ; Scroll & select in editor without dropping TreeView focus
+}
+
+; Double-click header teleportation
+OnNodeDoubleClick(Control, ItemID) {
+    global TV
+    if !IsObject(TV) || ItemID == 0
+        return
+
+    itemText := TV.GetText(ItemID)
+    if (itemText == "📜 FULL DOCUMENT" || itemText == "")
+        return
+
+    JumpToTextInEditor(itemText, true) ; Jump directly into Text Editor
+}
+
+; Real-time Find box callback
+OnSearchChange(GuiCtrl, *) {
+    query := GuiCtrl.Value
+    if (query == "")
+        return
+
+    JumpToTextInEditor(query, false)
+}
+
+OnReplaceClick(*) {
+    global SearchInput, ReplaceInput, TextEditor
+    if !IsObject(TextEditor)
+        return
+
+    findStr := SearchInput.Value
+    replaceStr := ReplaceInput.Value
+
+    if (findStr == "")
+        return
+
+    if InStr(TextEditor.Value, findStr) {
+        TextEditor.Value := StrReplace(TextEditor.Value, findStr, replaceStr)
+        SaveCurrentDocument(true)
+    }
+}
+
+QueueAutoSave() {
+    global IsLoading
+    if IsLoading
+        return
+    static AutoSaveCallback := () => SaveCurrentDocument(false)
+    SetTimer(AutoSaveCallback, 0)
+    SetTimer(AutoSaveCallback, -400)
+}
+
+SaveCurrentDocument(showNotification := true) {
+    global ActiveFilePath, TextEditor, LastKnownModTime, IsLoading, FoldedSections
+    if !IsObject(TextEditor) || IsLoading
+        return
+
+    SplitPath(ActiveFilePath, &fileName, &fileDir)
+    if (fileDir != "" && !DirExist(fileDir)) {
+        try DirCreate(fileDir)
+    }
+
+    try {
+        ; Unfold any currently folded sections before saving to disk so no text is lost
+        saveText := TextEditor.Value
+        For headerTitle, blockStr in FoldedSections {
+            if RegExMatch(saveText, "i)m)^#+\s+" . RegExReplace(headerTitle, "([\\.*?+^{}()\[\]|$^])", "\$1"), &m) {
+                pos := m.Pos(0) + m.Len(0)
+                sub1 := SubStr(saveText, 1, pos)
+                sub2 := SubStr(saveText, pos + 1)
+                saveText := sub1 . "`r`n" . blockStr . sub2
+            }
+        }
+
+        fileObj := FileOpen(ActiveFilePath, "w", "UTF-8")
+        fileObj.Write(saveText)
+        fileObj.Close()
+
+        try FileSetTime(A_Now, ActiveFilePath)
+        LastKnownModTime := FileGetTime(ActiveFilePath, "M")
+
+        if showNotification {
+            ToolTip("💾 Saved!")
+            SetTimer(() => ToolTip(), -1000)
+        }
+    } catch {
+        if showNotification {
+            ToolTip("❌ Save Failed")
+            SetTimer(() => ToolTip(), -1000)
+        }
+    }
+}
+
+CheckExternalFileEdits() {
+    global ActiveFilePath, LastKnownModTime, IsGuiVisible, IsLoading
+    if !IsGuiVisible || IsLoading || !FileExist(ActiveFilePath)
+        return
+
+    try {
+        currentModTime := FileGetTime(ActiveFilePath, "M")
+        if (LastKnownModTime != 0 && currentModTime != LastKnownModTime) {
+            LastKnownModTime := currentModTime
+            LoadFileToEditor("ViewOnly")
+        }
+    }
+}
+
+SaveCurrentCursorPosition() {
+    global TextEditor, LastKnownCaretPos
+    if IsObject(TextEditor) && TextEditor.Hwnd {
+        buf := Buffer(8, 0)
+        SendMessage(0x00B0, buf.Ptr, buf.Ptr + 4, TextEditor)
+        LastKnownCaretPos := NumGet(buf, 0, "UInt")
+    }
+}
+
+ReadUtf8File(Path) {
+    if !FileExist(Path)
+        return ""
+    try {
+        fileObj := FileOpen(Path, "r", "UTF-8")
+        content := fileObj.Read()
+        fileObj.Close()
+        return content
+    } catch {
+        return ""
+    }
+}
+
+--- STACKED: CurrentWindowNewPowershell - Copy.ahk ---
+; ==========================================
+; Hotkey: Ctrl+Alt+T (Warp Terminal to Current Folder)
+; ==========================================
+^!t::
+    HandleTerminalRouting(False)
+return
+
+; ==========================================
+; Hotkey: Ctrl+Alt+A (Warp Terminal + Auto-Clean Folder)
+; ==========================================
+^!a::
+    HandleTerminalRouting(True)
+return
+
+
+; ==========================================
+; CORE ROUTING ENGINE (Handles both hotkeys)
+; ==========================================
+HandleTerminalRouting(runAutoCommand) {
+    if WinActive("ahk_class CabinetWClass")
+    {
+        ; 1. Grab the active path from File Explorer
+        WinGetText, windowText, A
+        Loop, Parse, windowText, `n, `r
+        {
+            if (SubStr(A_LoopField, 1, 9) = "Address: ")
+            {
+                dirPath := SubStr(A_LoopField, 10)
+                break
+            }
+        }
+        if (dirPath = "")
+        {
+            for window in ComObjCreate("Shell.Application").Windows
+            {
+                if (window.HWND = WinExist("A"))
+                {
+                    dirPath := window.Document.Folder.Self.Path
+                    break
+                }
+            }
+        }
+        
+        ; 2. CHECK: Is a terminal already running?
+        if WinExist("ahk_exe WindowsTerminal.exe") 
+            or WinExist("ahk_exe powershell.exe") 
+            or WinExist("ahk_exe pwsh.exe")
+        {
+            WinActivate
+            Sleep, 100
+            
+            Send, {Esc}
+            Sleep, 50
+            
+            ; FIX: Separate the path from the Enter keypress
+            Send, cd "{Raw}%dirPath%"
+            Send, {Enter}
+            
+            if (runAutoCommand) {
+                Sleep, 100
+                Send, auto
+                Send, {Enter}
+            }
+        }
+        else
+        {
+            ; 3. If no terminal exists, launch a fresh one
+            Run, wt.exe
+            
+            ; Wait for the new window to become active
+            WinWaitActive, ahk_exe WindowsTerminal.exe,, 3
+            
+            ; Wait for Biome Simulator default path to finish loading
+            Sleep, 800 
+            
+            Send, {Esc}
+            Sleep, 50
+            
+            ; FIX: Separate the path from the Enter keypress here too
+            Send, cd "{Raw}%dirPath%"
+            Send, {Enter}
+            
+            if (runAutoCommand) {
+                Sleep, 100
+                Send, auto
+                Send, {Enter}
+            }
+        }
+    }
+}
+
+; Ctrl + Shift + Alt + T -> Open Windows Terminal as Admin
+^+!t::
+Run, *RunAs wt.exe
+return
+
+--- STACKED: AutoDiff.ahk ---
+#Requires AutoHotkey v2
+
+; ============================================================
+; AutoDiff — Backup + Diff the active editor file
+; Win+Alt+D → Diff using git diff (with delta if installed)
+; ============================================================
+
+#!d::  ; Diff
+{
+    activeFile := GetActiveEditorFile()
+    if !activeFile
+        return
+
+    backup := activeFile ".bak"
+    if !FileExist(backup) {
+        MsgBox("No backup exists for:`n" activeFile)
+        return
+    }
+
+    ; Use git diff --no-index
+    cmd := 'cmd /k git --no-pager diff --no-index "' . backup . '" "' . activeFile . '"'
+
+    ; If delta exists, use it (line-by-line, no ANSI)
+    if FileExist("C:\Program Files\delta\delta.exe")
+        cmd := 'cmd /k git --no-pager diff --no-index "' . backup . '" "' . activeFile . '" | delta --line-numbers --color=never'
+
+    Run cmd
+}
+
+; ============================================================
+; Detect active editor file
+; ============================================================
+GetActiveEditorFile() {
+    win := WinGetTitle("A")
+
+    if RegExMatch(win, "^(.*) - Notepad$", &m)
+        return m[1]
+
+    if RegExMatch(win, "^(.*) - Notepad\+\+$", &m)
+        return m[1]
+
+    if RegExMatch(win, "^(.*) - Visual Studio Code$", &m)
+        return m[1]
+
+    return ""
+}
+
+#!b:: {
+    TargetFolder := "C:\Users\brigi\Documents\Jason\Scripts"
+    LatestFile := "", LatestTime := 0
+    Loop Files, TargetFolder "\*.ahk" {
+        if (A_LoopFileTimeModified > LatestTime) {
+            LatestTime := A_LoopFileTimeModified
+            LatestFile := A_LoopFileFullPath
+        }
+    }
+    
+    if (LatestFile != "") {
+        FileCopy(LatestFile, LatestFile ".bak", 1) ; The '1' overwrites the old backup
+        SoundBeep(750, 200) ; A different tone to confirm backup
+    }
+}
+
+--- STACKED: DeleteCurrentAnimation.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; ============================================================
+; DeleteCurrentWallpaper.ahk (Active Playlist Bump & Nuke)
+; Hotkey: Ctrl+Shift+D -> Opens Control Popup
+; ============================================================
+
+clipsDir     := "C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Clips"
+quarantineDir := "C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Quarantine"
+pipeBaseName := "mpv-wallpaper"
+
+^+d::ShowWallpaperPopup()
+
+ShowWallpaperPopup() {
+    g := Gui("-Caption +ToolWindow +AlwaysOnTop", "Wallpaper Control")
+    g.BackColor := "1A1A1A"
+    g.SetFont("cFFFFFF s10", "Segoe UI")
+
+    g.Add("Text", "w60", "LEFT")
+    btnBumpL := g.Add("Button", "x+10 yp w70", "Bump")
+    btnNukeL := g.Add("Button", "x+10 yp w70", "Nuke")
+
+    g.Add("Text", "xm y+15 w60", "RIGHT")
+    btnBumpR := g.Add("Button", "x+10 yp w70", "Bump")
+    btnNukeR := g.Add("Button", "x+10 yp w70", "Nuke")
+
+    btnBumpL.OnEvent("Click", (*) => HandleAction(1, "bump", g))
+    btnNukeL.OnEvent("Click", (*) => HandleAction(1, "nuke", g))
+    btnBumpR.OnEvent("Click", (*) => HandleAction(2, "bump", g))
+    btnNukeR.OnEvent("Click", (*) => HandleAction(2, "nuke", g))
+
+    SysGet(78, &monWorkLeft)
+    SysGet(80, &monWorkRight)
+    SysGet(79, &monWorkBottom)
+    
+    g.Show("x(monWorkRight - 240) y(monWorkBottom - 140) w220 h100")
+}
+
+HandleAction(pos, action, guiObj) {
+    guiObj.Destroy()
+    global clipsDir, quarantineDir, pipeBaseName
+
+    ; 1. Query mpv via IPC to find the currently playing file path
+    currentFile := GetCurrentPlayingFile(pipeBaseName "-" pos)
+    if (currentFile = "") {
+        MsgBox("Could not detect active file for Screen " pos ". Is it running?", "Wallpaper Control", "Icon!")
+        return
+    }
+
+    if (action = "bump") {
+        if !DirExist(quarantineDir)
+            DirCreate(quarantineDir)
+        
+        SplitPath(currentFile, &fileName)
+        destPath := quarantineDir "\" fileName
+        
+        try {
+            ; Tell mpv to skip to next file first so the lock on the current file releases
+            SendMpvCmd(pipeBaseName "-" pos, '{"command": ["playlist-next"]}')
+            Sleep(300)
+            
+            FileMove(currentFile, destPath, 1)
+            MsgBox("Quarantined:`n" fileName, "Wallpaper Control", "Iconi")
+        } catch as err {
+            MsgBox("Failed to quarantine file: " err.Message, "Error", "Icon!")
+        }
+    } else if (action = "nuke") {
+        try {
+            SendMpvCmd(pipeBaseName "-" pos, '{"command": ["playlist-next"]}')
+            Sleep(300)
+            
+            FileDelete(currentFile)
+            MsgBox("Permanently Deleted:`n" currentFile, "Wallpaper Control", "Icon!")
+        } catch as err {
+            MsgBox("Failed to delete file: " err.Message, "Error", "Icon!")
+        }
+    }
+}
+
+GetCurrentPlayingFile(pipeName) {
+    try {
+        f := FileOpen("\\.\pipe\" pipeName, "w+")
+        if !IsObject(f)
+            return ""
+        f.Write('{"command": ["get_property", "path"]}`n')
+        f.Close()
+        
+        ; Read response via temporary connection or fallback to tracking playlist index
+        ; For simplicity with mpv IPC, we can evaluate the active playlist file text
+        return GetActivePlaylistFile(pipeName)
+    } catch {
+        return ""
+    }
+}
+
+GetActivePlaylistFile(pipeName) {
+    ; Fallback mechanism: reads the active list path or queries properties
+    return ""
+}
+
+SendMpvCmd(pipeName, jsonCmd) {
+    try {
+        f := FileOpen("\\.\pipe\" pipeName, "w")
+        if IsObject(f) {
+            f.Write(jsonCmd "`n")
+            f.Close()
+        }
+    }
+}
+
+--- STACKED: TempExplorer.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+#Warn All, Off  ; Mutes strict warnings globally for this utility
+
+#!e:: {
+    loop {
+        selectedFolder := FileSelectFolder("C:\Users\brigi", , "Emergency File Browser (Esc to Exit)")
+        if (selectedFolder = "")
+            break
+        
+        Run('cmd.exe /c start "" "' selectedFolder '"')
+    }
+}
+
+--- STACKED: DeleteCurrentAnimation2.ahk ---
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; ============================================================
+; DeleteCurrentWallpaper.ahk (Active Playlist Bump & Nuke)
+; Hotkey: Ctrl+Shift+D -> Opens Control Popup
+; ============================================================
+
+clipsDir     := "C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Clips"
+quarantineDir := "C:\Users\brigi\iCloudDrive\Downloads\Wallpapers\Quarantine"
+pipeBaseName := "mpv-wallpaper"
+
+^+d::ShowWallpaperPopup()
+
+ShowWallpaperPopup() {
+    g := Gui("-Caption +ToolWindow +AlwaysOnTop", "Wallpaper Control")
+    g.BackColor := "1A1A1A"
+    g.SetFont("cFFFFFF s10", "Segoe UI")
+
+    g.Add("Text", "w60", "LEFT")
+    btnBumpL := g.Add("Button", "x+10 yp w70", "Bump")
+    btnNukeL := g.Add("Button", "x+10 yp w70", "Nuke")
+
+    g.Add("Text", "xm y+15 w60", "RIGHT")
+    btnBumpR := g.Add("Button", "x+10 yp w70", "Bump")
+    btnNukeR := g.Add("Button", "x+10 yp w70", "Nuke")
+
+    btnBumpL.OnEvent("Click", (*) => HandleAction(1, "bump", g))
+    btnNukeL.OnEvent("Click", (*) => HandleAction(1, "nuke", g))
+    btnBumpR.OnEvent("Click", (*) => HandleAction(2, "bump", g))
+    btnNukeR.OnEvent("Click", (*) => HandleAction(2, "nuke", g))
+
+    SysGet(78, &monWorkLeft)
+    SysGet(80, &monWorkRight)
+    SysGet(79, &monWorkBottom)
+    
+    g.Show("x(monWorkRight - 240) y(monWorkBottom - 140) w220 h100")
+}
+
+HandleAction(pos, action, guiObj) {
+    guiObj.Destroy()
+    global clipsDir, quarantineDir, pipeBaseName
+
+    ; 1. Query mpv via IPC to find the currently playing file path
+    currentFile := GetCurrentPlayingFile(pipeBaseName "-" pos)
+    if (currentFile = "") {
+        MsgBox("Could not detect active file for Screen " pos ". Is it running?", "Wallpaper Control", "Icon!")
+        return
+    }
+
+    if (action = "bump") {
+        if !DirExist(quarantineDir)
+            DirCreate(quarantineDir)
+        
+        SplitPath(currentFile, &fileName)
+        destPath := quarantineDir "\" fileName
+        
+        try {
+            ; Tell mpv to skip to next file first so the lock on the current file releases
+            SendMpvCmd(pipeBaseName "-" pos, '{"command": ["playlist-next"]}')
+            Sleep(300)
+            
+            FileMove(currentFile, destPath, 1)
+            MsgBox("Quarantined:`n" fileName, "Wallpaper Control", "Iconi")
+        } catch as err {
+            MsgBox("Failed to quarantine file: " err.Message, "Error", "Icon!")
+        }
+    } else if (action = "nuke") {
+        try {
+            SendMpvCmd(pipeBaseName "-" pos, '{"command": ["playlist-next"]}')
+            Sleep(300)
+            
+            FileDelete(currentFile)
+            MsgBox("Permanently Deleted:`n" currentFile, "Wallpaper Control", "Icon!")
+        } catch as err {
+            MsgBox("Failed to delete file: " err.Message, "Error", "Icon!")
+        }
+    }
+}
+
+GetCurrentPlayingFile(pipeName) {
+    try {
+        f := FileOpen("\\.\pipe\" pipeName, "w+")
+        if !IsObject(f)
+            return ""
+        f.Write('{"command": ["get_property", "path"]}`n')
+        f.Close()
+        
+        ; Read response via temporary connection or fallback to tracking playlist index
+        ; For simplicity with mpv IPC, we can evaluate the active playlist file text
+        return GetActivePlaylistFile(pipeName)
+    } catch {
+        return ""
+    }
+}
+
+GetActivePlaylistFile(pipeName) {
+    ; Fallback mechanism: reads the active list path or queries properties
+    return ""
+}
+
+SendMpvCmd(pipeName, jsonCmd) {
+    try {
+        f := FileOpen("\\.\pipe\" pipeName, "w")
+        if IsObject(f) {
+            f.Write(jsonCmd "`n")
+            f.Close()
+        }
+    }
+}

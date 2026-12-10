@@ -1,0 +1,259 @@
+#Requires AutoHotkey v2.0
+
+SetPasteMode(mode) {
+    AppState.PasteMode := mode
+    ConfigManager.Save()
+    ToolTip(mode == 1 ? Lang("MSG_PASTE_MODE_FILE") : Lang("MSG_PASTE_MODE_TEXT"))
+    SetTimer(() => ToolTip(), -2000)
+}
+
+SetDeleteMode(mode) {
+    AppState.DeleteMode := mode
+    ConfigManager.Save()
+    msgs := [Lang("MSG_DELETE_MODE_DELAY"), Lang("MSG_DELETE_MODE_BATCH"), Lang("MSG_DELETE_MODE_NEVER")]
+    ToolTip(msgs[mode])
+    SetTimer(() => ToolTip(), -2000)
+}
+
+SetMaxHistory(*) {
+    input := DarkInputDialog.Show(
+        Lang("INPUT_MAX_HISTORY_PROMPT"),
+        Lang("INPUT_MAX_HISTORY_TITLE"),
+        AppState.MaxHistory
+    )
+    if input.Result != "OK" || !IsNumber(input.Value)
+        return
+    newMax := Integer(input.Value)
+    if newMax < 0
+        newMax := 0
+
+    if newMax == 0 {
+        if AppState.History.Length > 0 {
+            confirm := MsgBox(Lang("CONFIRM_DISABLE_HISTORY", , AppState.History.Length), Lang("MSG_CONFIRM"), "YesNo Icon?")
+            if confirm != "Yes"
+                return
+        }
+        AppState.MaxHistory := 0
+        ConfigManager.Save()
+        AppState.History := []
+        HistoryManager.ForceSave()
+        ToolTip(Lang("MSG_HISTORY_DISABLED"))
+        SetTimer(() => ToolTip(), -3000)
+        return
+    }
+
+    pendingRemoval := AppState.History.Length - newMax
+    if pendingRemoval > 0 {
+        confirm := MsgBox(Lang("CONFIRM_TRIM_HISTORY", , AppState.History.Length, newMax, pendingRemoval), Lang("MSG_CONFIRM"), "YesNo Icon?")
+        if confirm != "Yes"
+            return
+    }
+
+    AppState.MaxHistory := newMax
+    ConfigManager.Save()
+    while AppState.History.Length > AppState.MaxHistory
+        AppState.History.Pop()
+    HistoryManager.ForceSave()
+    ToolTip(Lang("MSG_HISTORY_LIMIT_SET", , newMax))
+    SetTimer(() => ToolTip(), -3000)
+}
+
+SetDeleteDelay(*) {
+    input := DarkInputDialog.Show(
+        Lang("INPUT_DELAY_PROMPT"),
+        Lang("INPUT_DELAY_TITLE"),
+        AppState.DeleteDelay
+    )
+    if input.Result == "OK" && IsNumber(input.Value) && input.Value > 0 {
+        AppState.DeleteDelay := Integer(input.Value)
+        ConfigManager.Save()
+        ToolTip(Lang("MSG_DELAY_SET", , AppState.DeleteDelay))
+        SetTimer(() => ToolTip(), -2000)
+    }
+}
+
+SetCleanupInterval(*) {
+    input := DarkInputDialog.Show(
+        Lang("INPUT_INTERVAL_PROMPT"),
+        Lang("INPUT_INTERVAL_TITLE"),
+        AppState.CleanupInterval
+    )
+    if input.Result == "OK" && IsNumber(input.Value) && input.Value > 0 {
+        AppState.CleanupInterval := Integer(input.Value)
+        ConfigManager.Save()
+        ToolTip(Lang("MSG_INTERVAL_SET", , AppState.CleanupInterval))
+        SetTimer(() => ToolTip(), -2000)
+    }
+}
+
+SetImPath(*) {
+    SelectedFile := Trim(FileSelect(1, A_ProgramFiles, Lang("GUI_IM_SELECT_TITLE"), Lang("GUI_IM_SELECT_FILTER")))
+    if SelectedFile == ""
+        return
+    if !InStr(StrLower(SelectedFile), "magick.exe") {
+        MsgBox(Lang("MSG_IM_SELECT_ERROR"), Lang("MSG_ERROR"), "Iconx")
+        return
+    }
+    if !FileExist(SelectedFile) {
+        MsgBox(Lang("MSG_IM_FILE_NOT_EXIST"), Lang("MSG_ERROR"), "Iconx")
+        return
+    }
+    try {
+        IniWrite(SelectedFile, AppState.ConfigFile, "ImageMagick", "Path")
+    } catch {
+        MsgBox(Lang("MSG_IM_SAVE_FAIL"), Lang("MSG_ERROR"), "Iconx")
+        return
+    }
+    AppState.ImageMagickExe := SelectedFile
+    MsgBox(Lang("MSG_IM_SET_SUCCESS", , SelectedFile), Lang("MSG_SUCCESS"), "Iconi T2")
+}
+
+SetIgnorePatterns(*) {
+    myGui := Gui("+AlwaysOnTop +MinSize540x380", Lang("GUI_IGNORE_TITLE"))
+    ThemeHelper.StyleGui(myGui)
+    ThemeHelper.AddTitle(myGui, "🚫 " Lang("GUI_IGNORE_TITLE"), 500)
+    ThemeHelper.AddSubtitle(myGui,
+        Lang("GUI_IGNORE_PROMPT", , "One pattern per line. Supports gitignore syntax."), 500)
+    ThemeHelper.AddSeparator(myGui, 500)
+
+    myGui.SetFont("s10 c" AppState.THEME_FG, AppState.THEME_FONT_MONO)
+    myEdit := myGui.Add(
+        "Edit",
+        "Multi VScroll w500 h200 y+12 " ThemeHelper.GetEditOptions(),
+        ""
+    )
+    myGui.SetFont("s10 c" AppState.THEME_FG, AppState.THEME_FONT)
+
+    current := ""
+    for pattern in AppState.IgnorePatterns
+        current .= pattern "`n"
+    myEdit.Value := RTrim(current, "`n")
+
+    btnOK := ThemeHelper.AddButton(myGui, "Default w90 y+12", "✓ " Lang("GUI_OK"), "primary")
+    btnCancel := ThemeHelper.AddButton(myGui, "x+8 w90", "✕ " Lang("GUI_CANCEL"))
+    btnOK.OnEvent("Click", (*) => SaveIgnoreRules(myEdit.Text, myGui))
+    btnCancel.OnEvent("Click", (*) => myGui.Destroy())
+
+    myGui.OnEvent("Escape", (*) => myGui.Destroy())
+    myGui.Show()
+    ThemeHelper.ApplyImmersiveDarkMode(myGui.Hwnd)
+}
+
+SaveIgnoreRules(text, myGui) {
+    newPatterns := []
+    lines := StrSplit(text, "`n", "`r")
+    for line in lines {
+        line := Trim(line)
+        if line != ""
+            newPatterns.Push(line)
+    }
+    AppState.IgnorePatterns := newPatterns
+    ConfigManager.Save()
+    myGui.Destroy()
+    FileHelper.BuildIgnoreRegexes()
+    ToolTip(Lang("MSG_IGNORE_UPDATED"))
+    SetTimer(() => ToolTip(), -2000)
+}
+
+SetPandocPath(*) {
+    SelectedFile := Trim(FileSelect(1, A_ProgramFiles, Lang("INPUT_PANDOC_PATH_TITLE", "Select Pandoc executable"), Lang("INPUT_PANDOC_PATH_FILTER", "Pandoc.exe")))
+    if (SelectedFile == "")
+        return
+
+    if !InStr(StrLower(SelectedFile), "pandoc.exe") {
+        MsgBox(Lang("MSG_PANDOC_SELECT_ERROR", "Please select pandoc.exe"), Lang("MSG_ERROR"), "Iconx")
+        return
+    }
+
+    if !FileExist(SelectedFile) {
+        MsgBox(Lang("MSG_PANDOC_FILE_NOT_EXIST", "File does not exist"), Lang("MSG_ERROR"), "Iconx")
+        return
+    }
+
+    AppState.PandocExe := SelectedFile
+    ConfigManager.Save()
+    MsgBox(Lang("MSG_PANDOC_PATH_SET", , SelectedFile), Lang("MSG_SUCCESS"), "Iconi T2")
+}
+
+_SortStrings(arr) {
+    n := arr.Length
+    if n <= 1
+        return arr
+    Loop n - 1 {
+        swapped := false
+        Loop n - A_Index {
+            if (StrCompare(arr[A_Index], arr[A_Index + 1]) > 0) {
+                tmp := arr[A_Index]
+                arr[A_Index] := arr[A_Index + 1]
+                arr[A_Index + 1] := tmp
+                swapped := true
+            }
+        }
+        if !swapped
+            break
+    }
+    return arr
+}
+
+SetPandocOutput(*) {
+    myGui := Gui("+AlwaysOnTop", Lang("INPUT_PANDOC_OUTPUT_TITLE", "Select Pandoc Output Format"))
+    ThemeHelper.StyleGui(myGui)
+    ThemeHelper.AddTitle(myGui, "📤 " Lang("INPUT_PANDOC_OUTPUT_TITLE"), 420)
+    ThemeHelper.AddSubtitle(myGui, Lang("INPUT_PANDOC_OUTPUT_PROMPT", "Choose output format:"), 420)
+    ThemeHelper.AddSeparator(myGui, 420)
+
+    myGui.SetFont("s10 c" AppState.THEME_FG, AppState.THEME_FONT)
+    formats := AppState.PandocOutputFormats.Clone()
+    _SortStrings(formats)
+
+    cbo := myGui.Add("ComboBox", "w320 vOutputFormat Choose1", formats)
+
+    current := AppState.PandocOutputFormat
+    Loop formats.Length {
+        if (formats[A_Index] == current) {
+            cbo.Choose(A_Index)
+            break
+        }
+    }
+
+    btnOK := ThemeHelper.AddButton(myGui, "Default w90 y+16", "✓ " Lang("GUI_OK"), "primary")
+    btnCancel := ThemeHelper.AddButton(myGui, "x+8 w90", "✕ " Lang("GUI_CANCEL"))
+
+    btnOK.OnEvent("Click", (*) => SavePandocOutput(cbo.Text, myGui))
+    btnCancel.OnEvent("Click", (*) => myGui.Destroy())
+    myGui.OnEvent("Escape", (*) => myGui.Destroy())
+    myGui.Show("AutoSize Center")
+    ThemeHelper.ApplyImmersiveDarkMode(myGui.Hwnd)
+}
+
+SavePandocOutput(newFormat, myGui) {
+    if (newFormat == "") {
+        myGui.Destroy()
+        return
+    }
+
+    if (!_IsOutputFormatSupported(newFormat)) {
+        hwnd := myGui.Hwnd
+        WinSetAlwaysOnTop(0, "ahk_id " hwnd)
+        MsgBox(
+            Lang("MSG_PANDOC_INVALID_OUTPUT", "Invalid output format: {1}", newFormat),
+            Lang("MSG_ERROR"),
+            "Iconx T"
+        )
+        WinSetAlwaysOnTop(1, "ahk_id " hwnd)
+        myGui.Destroy()
+        return
+    }
+
+    AppState.PandocOutputFormat := newFormat
+    ConfigManager.Save()
+    hwnd := myGui.Hwnd
+    WinSetAlwaysOnTop(0, "ahk_id " hwnd)
+    MsgBox(
+        Lang("MSG_PANDOC_OUTPUT_SET", , newFormat),
+        Lang("MSG_SUCCESS"),
+        "Iconi T2"
+    )
+    WinSetAlwaysOnTop(1, "ahk_id " hwnd)
+    myGui.Destroy()
+}

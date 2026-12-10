@@ -1,10 +1,11 @@
+#SingleInstance Force
+
 ; --- CLEAN ELEVATION BLOCK ---
 ; Fixes the "Keep Waiting" freeze loop by cleanly exiting the old instance
 if (!A_IsAdmin) {
     Run, *RunAs "%A_ScriptFullPath%"
     ExitApp
 }
-#SingleInstance Force
 
 ; --- BACKGROUND VPN TOGGLE ---
 
